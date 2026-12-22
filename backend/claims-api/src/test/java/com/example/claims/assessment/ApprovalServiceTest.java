@@ -37,11 +37,20 @@ class ApprovalServiceTest {
     void approvingMakesTheOfficersAmountFinal() {
         Assessment assessment = givenAssessmentWaitingForApproval();
 
-        approvalService.approve(MANAGER_ID, CLAIM_ID);
+        approvalService.approve(MANAGER_ID, CLAIM_ID, new BigDecimal("120000"));
 
         verify(claimService).approveAsManager(CLAIM_ID, MANAGER_ID);
         assertThat(assessment.getApprovedAmount()).isEqualTo(AMOUNT);
         assertThat(assessment.getDecidedAt()).isNotNull();
+    }
+
+    @Test
+    void cannotApproveAnAmountThatHasChangedSinceTheManagerSawIt() {
+        Assessment assessment = givenAssessmentWaitingForApproval();
+
+        assertThatThrownBy(() -> approvalService.approve(MANAGER_ID, CLAIM_ID, new BigDecimal("110000")))
+                .isInstanceOf(ApprovedAmountChangedException.class);
+        assertThat(assessment.getDecidedAt()).isNull();
     }
 
     @Test
@@ -62,7 +71,7 @@ class ApprovalServiceTest {
         when(claimService.approveAsManager(CLAIM_ID, MANAGER_ID))
                 .thenThrow(new InvalidClaimStatusException("Already approved"));
 
-        assertThatThrownBy(() -> approvalService.approve(MANAGER_ID, CLAIM_ID))
+        assertThatThrownBy(() -> approvalService.approve(MANAGER_ID, CLAIM_ID, AMOUNT))
                 .isInstanceOf(InvalidClaimStatusException.class);
         verifyNoInteractions(assessmentRepository);
     }

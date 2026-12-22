@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.example.claims.config.JwtConfig;
 import com.example.claims.config.JwtProperties;
 import com.example.claims.config.SecurityConfig;
+import java.math.BigDecimal;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -24,6 +25,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 @WebMvcTest(ApprovalController.class)
@@ -43,16 +45,16 @@ class ApprovalControllerTest {
 
     @Test
     void managerCanApprove() throws Exception {
-        mockMvc.perform(post("/api/staff/claims/{id}/manager-approve", CLAIM_ID).with(userWithRole("MANAGER")))
+        mockMvc.perform(approval().with(userWithRole("MANAGER")))
                 .andExpect(status().isNoContent());
 
-        verify(approvalService).approve(USER_ID, CLAIM_ID);
+        verify(approvalService).approve(USER_ID, CLAIM_ID, new BigDecimal("120000"));
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"CLAIMANT", "OFFICER"})
     void onlyManagersCanApprove(String role) throws Exception {
-        mockMvc.perform(post("/api/staff/claims/{id}/manager-approve", CLAIM_ID).with(userWithRole(role)))
+        mockMvc.perform(approval().with(userWithRole(role)))
                 .andExpect(status().isForbidden());
 
         verifyNoInteractions(approvalService);
@@ -74,6 +76,12 @@ class ApprovalControllerTest {
                 .andExpect(jsonPath("$.errors.reason").exists());
 
         verifyNoInteractions(approvalService);
+    }
+
+    private static MockHttpServletRequestBuilder approval() {
+        return post("/api/staff/claims/{id}/manager-approve", CLAIM_ID)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"approvedAmount\": 120000}");
     }
 
     private static RequestPostProcessor userWithRole(String role) {

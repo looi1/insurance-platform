@@ -2,6 +2,7 @@ package com.example.claims.assessment;
 
 import com.example.claims.assessment.dto.PendingApprovalResponse;
 import com.example.claims.claim.ClaimService;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -25,9 +26,9 @@ public class ApprovalService {
     }
 
     @Transactional
-    public void approve(UUID managerId, UUID claimId) {
+    public void approve(UUID managerId, UUID claimId, BigDecimal amountSeen) {
         claimService.approveAsManager(claimId, managerId);
-        findAssessment(claimId).confirmApproval();
+        findAssessment(claimId).approveAsManager(amountSeen);
     }
 
     @Transactional

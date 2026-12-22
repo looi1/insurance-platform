@@ -69,7 +69,15 @@ public class Assessment {
         this.sendBackReason = null;
     }
 
-    public void confirmApproval() {
+    /** The manager must have seen the current amount, not one from before the claim was sent back. */
+    public void approveAsManager(BigDecimal amountSeen) {
+        if (approvedAmount.compareTo(amountSeen) != 0) {
+            throw new ApprovedAmountChangedException();
+        }
+        confirmApproval();
+    }
+
+    private void confirmApproval() {
         this.decidedAt = Instant.now();
     }
 

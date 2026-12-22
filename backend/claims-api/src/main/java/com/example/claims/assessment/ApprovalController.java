@@ -1,5 +1,6 @@
 package com.example.claims.assessment;
 
+import com.example.claims.assessment.dto.ManagerApproveRequest;
 import com.example.claims.assessment.dto.PendingApprovalResponse;
 import com.example.claims.assessment.dto.SendBackRequest;
 import jakarta.validation.Valid;
@@ -35,8 +36,11 @@ public class ApprovalController {
 
     @PostMapping("/claims/{id}/manager-approve")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void approve(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
-        approvalService.approve(managerId(jwt), id);
+    public void approve(
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable UUID id,
+            @Valid @RequestBody ManagerApproveRequest request) {
+        approvalService.approve(managerId(jwt), id, request.approvedAmount());
     }
 
     @PostMapping("/claims/{id}/send-back")
