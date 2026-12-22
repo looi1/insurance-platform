@@ -47,10 +47,10 @@ public class NotificationService {
             case INFO_REQUESTED -> "An officer has a question about claim %s.";
             case SENT_FOR_APPROVAL -> "Claim %s is waiting for final approval.";
             case SENT_BACK -> "Claim %s is being reviewed again.";
-            case APPROVED -> "Claim %s has been approved.";
+            case APPROVED -> "Claim %s has been approved. Please accept or decline the amount.";
             case REJECTED -> "Claim %s has been rejected.";
             case SETTLED -> "Claim %s has been settled.";
-            case SUBMITTED, EDITED, INFO_PROVIDED, ASSESSED -> null;
+            case SUBMITTED, EDITED, INFO_PROVIDED, ASSESSED, OUTCOME_ACCEPTED, OUTCOME_DECLINED -> null;
         };
         return Optional.ofNullable(text).map(message -> message.formatted(event.claimNumber()));
     }

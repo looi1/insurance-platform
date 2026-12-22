@@ -47,7 +47,7 @@ class NotificationServiceTest {
     }
 
     @ParameterizedTest
-    @EnumSource(names = {"SUBMITTED", "EDITED", "INFO_PROVIDED", "ASSESSED"})
+    @EnumSource(names = {"SUBMITTED", "EDITED", "INFO_PROVIDED", "ASSESSED", "OUTCOME_ACCEPTED", "OUTCOME_DECLINED"})
     void ownActionsAndInternalStepsAreNotNotified(ClaimActionEnum action) {
         notificationService.notifyClaimant(event(action));
 

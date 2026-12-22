@@ -10,6 +10,7 @@ import com.example.claims.assignment.AssignmentService;
 import com.example.claims.claim.Claim;
 import com.example.claims.claim.ClaimService;
 import com.example.claims.config.ApprovalProperties;
+import java.math.BigDecimal;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -95,6 +96,23 @@ public class AssessmentService {
         return assessmentRepository.findByClaimId(claimId)
                 .filter(assessment -> assessment.getDecidedAt() != null)
                 .map(DecisionResponse::from);
+    }
+
+    @Transactional
+    public void acceptOutcome(UUID claimantId, UUID claimId, BigDecimal amountSeen) {
+        claimService.acceptOutcome(claimantId, claimId);
+        findDecided(claimId).requireCurrentAmount(amountSeen);
+    }
+
+    @Transactional
+    public void declineOutcome(UUID claimantId, UUID claimId, String reason) {
+        claimService.declineOutcome(claimantId, claimId);
+        findDecided(claimId).decline(reason);
+    }
+
+    /** An approved claim always has an assessment, so a missing one is a bug. */
+    private Assessment findDecided(UUID claimId) {
+        return assessmentRepository.findByClaimId(claimId).orElseThrow();
     }
 
     /**

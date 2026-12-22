@@ -6,6 +6,7 @@ public enum ClaimStatusEnum {
     INFO_REQUESTED,
     PENDING_APPROVAL,
     APPROVED,
+    ACCEPTED,
     REJECTED,
     SETTLED
 }

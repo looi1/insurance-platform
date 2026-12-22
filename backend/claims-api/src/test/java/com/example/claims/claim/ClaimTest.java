@@ -28,7 +28,9 @@ class ClaimTest {
         APPROVE_AS_MANAGER(Claim::approveAsManager, ClaimStatusEnum.PENDING_APPROVAL, ClaimStatusEnum.APPROVED),
         SEND_BACK(Claim::sendBack, ClaimStatusEnum.PENDING_APPROVAL, ClaimStatusEnum.UNDER_REVIEW),
         REJECT(Claim::reject, ClaimStatusEnum.UNDER_REVIEW, ClaimStatusEnum.REJECTED),
-        SETTLE(Claim::settle, ClaimStatusEnum.APPROVED, ClaimStatusEnum.SETTLED);
+        ACCEPT_OUTCOME(Claim::acceptOutcome, ClaimStatusEnum.APPROVED, ClaimStatusEnum.ACCEPTED),
+        DECLINE_OUTCOME(Claim::declineOutcome, ClaimStatusEnum.APPROVED, ClaimStatusEnum.UNDER_REVIEW),
+        SETTLE(Claim::settle, ClaimStatusEnum.ACCEPTED, ClaimStatusEnum.SETTLED);
 
         private final Consumer<Claim> perform;
         private final ClaimStatusEnum allowedIn;
@@ -122,8 +124,13 @@ class ClaimTest {
             case PENDING_APPROVAL -> claim.requestApproval();
             case APPROVED -> claim.approve();
             case REJECTED -> claim.reject();
+            case ACCEPTED -> {
+                claim.approve();
+                claim.acceptOutcome();
+            }
             case SETTLED -> {
                 claim.approve();
+                claim.acceptOutcome();
                 claim.settle();
             }
             default -> { }

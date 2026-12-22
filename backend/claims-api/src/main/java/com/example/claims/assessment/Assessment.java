@@ -34,6 +34,8 @@ public class Assessment {
 
     private String sendBackReason;
 
+    private String declineReason;
+
     /** Set once the decision is final, which is when the claimant can see it. */
     private Instant decidedAt;
 
@@ -67,14 +69,19 @@ public class Assessment {
         this.approvedAmount = approvedAmount;
         this.decisionReason = reason;
         this.sendBackReason = null;
+        this.declineReason = null;
     }
 
-    /** The manager must have seen the current amount, not one from before the claim was sent back. */
     public void approveAsManager(BigDecimal amountSeen) {
+        requireCurrentAmount(amountSeen);
+        confirmApproval();
+    }
+
+    /** Stops someone agreeing to an amount from before the claim was last sent back or declined. */
+    public void requireCurrentAmount(BigDecimal amountSeen) {
         if (approvedAmount.compareTo(amountSeen) != 0) {
             throw new ApprovedAmountChangedException();
         }
-        confirmApproval();
     }
 
     private void confirmApproval() {
@@ -86,6 +93,14 @@ public class Assessment {
         this.approvedAmount = null;
         this.decisionReason = null;
         this.sendBackReason = reason;
+    }
+
+    /** Withdraws the decision, so the officer has to decide again. */
+    public void decline(String reason) {
+        this.approvedAmount = null;
+        this.decisionReason = null;
+        this.decidedAt = null;
+        this.declineReason = reason;
     }
 
     public void reject(String reason) {
@@ -123,6 +138,10 @@ public class Assessment {
 
     public String getSendBackReason() {
         return sendBackReason;
+    }
+
+    public String getDeclineReason() {
+        return declineReason;
     }
 
     public Instant getDecidedAt() {

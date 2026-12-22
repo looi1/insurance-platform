@@ -13,5 +13,7 @@ public enum ClaimActionEnum {
     SENT_BACK,
     APPROVED,
     REJECTED,
+    OUTCOME_ACCEPTED,
+    OUTCOME_DECLINED,
     SETTLED
 }
