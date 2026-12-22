@@ -1,0 +1,29 @@
+<button type="button" class="secondary" [attr.aria-expanded]="open()" (click)="open.set(!open())">
+  Notifications
+  @if (unread()) {
+    <span class="badge">{{ unread() }}<span class="visually-hidden"> unread</span></span>
+  }
+</button>
+
+@if (open()) {
+  <ul class="panel">
+    @for (notification of notifications(); track notification.id) {
+      <li [class.unread]="!notification.read">
+        <button type="button" (click)="markRead(notification)">
+          {{ notification.message }}
+          <time [attr.datetime]="notification.createdAt">
+            {{ notification.createdAt | date: 'd MMM y, HH:mm' }}
+          </time>
+        </button>
+      </li>
+    } @empty {
+      <li class="empty">No updates yet.</li>
+    }
+  </ul>
+}
+
+<div class="toast-area" role="status">
+  @if (toast()) {
+    <p class="toast">{{ toast() }}</p>
+  }
+</div>

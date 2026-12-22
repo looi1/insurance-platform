@@ -1,0 +1,20 @@
+header {
+  align-items: center;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  padding: 0.75rem 1.5rem;
+}
+
+.user {
+  align-items: center;
+  display: flex;
+  gap: 1rem;
+}
+
+main {
+  margin: 0 auto;
+  max-width: 60rem;
+  padding: 2rem 1.5rem;
+}
