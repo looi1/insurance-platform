@@ -60,7 +60,7 @@ class AuthServiceTest {
 
         assertThat(response.token()).isEqualTo("signed-token");
         assertThat(response.fullName()).isEqualTo("Mei Tan");
-        assertThat(response.role()).isEqualTo(RoleEnum.OFFICER);
+        assertThat(response.staff()).isTrue();
 
         JwtClaimsSet claims = encodedClaims();
         assertThat(claims.getSubject()).isEqualTo(userId.toString());

@@ -3,5 +3,9 @@ package com.example.claims.auth;
 public enum RoleEnum {
     CLAIMANT,
     OFFICER,
-    MANAGER
+    MANAGER;
+
+    public boolean isStaff() {
+        return this == OFFICER || this == MANAGER;
+    }
 }

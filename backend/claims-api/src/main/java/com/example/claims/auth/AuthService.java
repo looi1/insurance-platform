@@ -61,7 +61,7 @@ public class AuthService {
                 .build();
         String token = jwtEncoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
 
-        return new LoginResponse(token, expiresAt, user.getFullName(), user.getRole());
+        return new LoginResponse(token, expiresAt, user.getFullName(), user.getRole().isStaff());
     }
 
     /** Emails are stored in lower case. */
