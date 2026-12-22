@@ -1,0 +1,138 @@
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+}
+
+@if (approvals(); as list) {
+  <h1>Waiting for your approval</h1>
+  @if (list.length) {
+    <div class="card table-card">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Claim</th>
+            <th scope="col">Officer</th>
+            <th scope="col">Estimated amount</th>
+            <th scope="col">Officer’s amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (claim of list; track claim.id) {
+            <tr>
+              <td>
+                <a [routerLink]="['/staff/claims', claim.id]">{{ claim.claimNumber }}</a>
+              </td>
+              <td>{{ claim.officerName }}</td>
+              <td>{{ claim.estimatedAmount | currency: 'USD' }}</td>
+              <td>{{ claim.approvedAmount | currency: 'USD' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <p>No claims are waiting for approval.</p>
+  }
+}
+
+@if (metrics(); as metrics) {
+  <dl class="metrics">
+    <div class="card">
+      <dt>Open tasks</dt>
+      <dd>{{ metrics.openTasks }}</dd>
+    </div>
+    <div class="card">
+      <dt>My pending tasks</dt>
+      <dd>{{ metrics.myPendingTasks }}</dd>
+    </div>
+    <div class="card">
+      <dt>All pending tasks</dt>
+      <dd>{{ metrics.pendingTasks }}</dd>
+    </div>
+    <div class="card">
+      <dt>My completed tasks</dt>
+      <dd>{{ metrics.myCompletedTasks }}</dd>
+    </div>
+    <div class="card">
+      <dt>All completed tasks</dt>
+      <dd>{{ metrics.completedTasks }}</dd>
+    </div>
+  </dl>
+}
+
+@if (myClaims(); as list) {
+  <h1>My claims</h1>
+  @if (list.length) {
+    <div class="card table-card">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Claim</th>
+            <th scope="col">Type</th>
+            <th scope="col">Status</th>
+            <th scope="col">Estimated amount</th>
+            <th scope="col">Last updated</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (claim of list; track claim.id) {
+            <tr>
+              <td>
+                <a [routerLink]="['/staff/claims', claim.id]">{{ claim.claimNumber }}</a>
+              </td>
+              <td>{{ claim.type | titlecase }}</td>
+              <td>
+                <span class="status" [attr.data-status]="claim.status">
+                  {{ statusLabels[claim.status] }}
+                </span>
+              </td>
+              <td>{{ claim.estimatedAmount | currency: 'USD' }}</td>
+              <td>{{ claim.lastUpdatedAt | date: 'd MMM y, HH:mm' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <p>You have no open claims.</p>
+  }
+}
+
+@if (queue(); as queue) {
+  <h2>New claims</h2>
+  @if (queue.content.length) {
+    @if (queue.page.totalElements > queue.content.length) {
+      <p>Showing the oldest {{ queue.content.length }} of {{ queue.page.totalElements }}.</p>
+    }
+    <div class="card table-card">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Claim</th>
+            <th scope="col">Type</th>
+            <th scope="col">Estimated amount</th>
+            <th scope="col">Submitted</th>
+            <th scope="col">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (claim of queue.content; track claim.id) {
+            <tr>
+              <td>{{ claim.claimNumber }}</td>
+              <td>{{ claim.type | titlecase }}</td>
+              <td>{{ claim.estimatedAmount | currency: 'USD' }}</td>
+              <td>{{ claim.submittedAt | date: 'd MMM y, HH:mm' }}</td>
+              <td><button type="button" (click)="pickUp(claim)">Pick up</button></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <p>No new claims.</p>
+  }
+}
+
+@if (dashboard(); as dashboard) {
+  <h2>{{ manager ? 'All teams' : 'My team' }}</h2>
+  <app-team-dashboard [dashboard]="dashboard" />
+}

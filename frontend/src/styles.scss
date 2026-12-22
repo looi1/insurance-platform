@@ -1,1 +1,207 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+  --text: #1f2933;
+  --muted: #52606d;
+  --border: #d9e0e7;
+  --surface: #fff;
+  --background: #f4f6f8;
+  --primary: #0b5cad;
+  --highlight: #e8f1fb;
+  --danger: #b42318;
+  --success: #1b6e3c;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--background);
+  color: var(--text);
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  margin: 0;
+}
+
+h1 {
+  font-size: 1.5rem;
+  margin: 0 0 1rem;
+}
+
+h2 {
+  font-size: 1.15rem;
+  margin: 0 0 0.75rem;
+}
+
+a {
+  color: var(--primary);
+}
+
+button,
+.button {
+  background: var(--primary);
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+  padding: 0.5rem 1rem;
+
+  text-decoration: none;
+
+  &.danger {
+    background: var(--danger);
+  }
+
+  &.secondary {
+    background: var(--surface);
+    border-color: var(--border);
+    color: var(--text);
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.6;
+  }
+}
+
+label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+input,
+select,
+textarea {
+  background: var(--surface);
+  border: 1px solid #8595a5;
+  border-radius: 6px;
+  font: inherit;
+  margin-bottom: 1rem;
+  padding: 0.5rem 0.75rem;
+  width: 100%;
+}
+
+:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.checkbox input {
+  margin: 0 0.4rem 1rem 0;
+  width: auto;
+}
+
+.divided {
+  border-top: 1px solid var(--border);
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+}
+
+dl {
+  display: grid;
+  gap: 0.5rem 1.5rem;
+  grid-template-columns: minmax(8rem, 1fr) 3fr;
+  margin: 0;
+}
+
+dt {
+  color: var(--muted);
+}
+
+dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.metrics {
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  margin-bottom: 1.5rem;
+
+  .card {
+    margin: 0;
+    padding: 1rem;
+  }
+
+  dd {
+    font-size: 1.75rem;
+    font-weight: 700;
+  }
+}
+
+.card {
+  margin-bottom: 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1.5rem;
+}
+
+.login {
+  margin: 2rem auto;
+  max-width: 24rem;
+}
+
+.page-title {
+  align-items: flex-start;
+  display: flex;
+  justify-content: space-between;
+}
+
+.table-card {
+  overflow-x: auto;
+  padding: 0;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+th,
+td {
+  padding: 0.75rem 1rem;
+  text-align: left;
+}
+
+tbody tr {
+  border-top: 1px solid var(--border);
+}
+
+.status {
+  background: var(--highlight);
+  border-radius: 999px;
+  color: var(--primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  padding: 0.2rem 0.7rem;
+  white-space: nowrap;
+
+  &[data-status='REJECTED'] {
+    background: #fdecea;
+    color: var(--danger);
+  }
+
+  &[data-status='APPROVED'],
+  &[data-status='ACCEPTED'],
+  &[data-status='SETTLED'] {
+    background: #e6f4ea;
+    color: var(--success);
+  }
+}
+
+.error {
+  color: var(--danger);
+}
+
+.visually-hidden {
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}

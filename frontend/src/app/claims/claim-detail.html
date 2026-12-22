@@ -1,0 +1,73 @@
+<a routerLink="/claims">Back to my claims</a>
+
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+}
+
+@if (claim(); as claim) {
+  <h1>
+    {{ claim.claimNumber }}
+    <span class="status" [attr.data-status]="claim.status">{{ statusLabels[claim.status] }}</span>
+  </h1>
+
+  @if (claim.status === 'INFO_REQUESTED' && openQuestion(); as question) {
+    <form class="card" (ngSubmit)="sendAnswer(question)" ngNativeValidate>
+      <h2>We need some information</h2>
+      <label for="answer">{{ question.question }}</label>
+      <textarea id="answer" [formControl]="answer" required maxlength="2000"></textarea>
+      <button type="submit" [disabled]="busy()">Send answer</button>
+    </form>
+  }
+
+  @if (decision(); as decision) {
+    <section class="card">
+      <h2>Outcome</h2>
+      @if (decision.approvedAmount) {
+        <p>
+          Approved amount: <strong>{{ decision.approvedAmount | currency: 'USD' }}</strong>
+        </p>
+      }
+      @if (decision.reason) {
+        <p>{{ decision.reason }}</p>
+      }
+
+      @if (claim.status === 'APPROVED' && decision.approvedAmount) {
+        <button type="button" [disabled]="busy()" (click)="accept(decision.approvedAmount)">
+          Accept
+        </button>
+        <form class="divided" (ngSubmit)="decline()" ngNativeValidate>
+          <label for="declineReason">Not happy with this amount? Tell us why</label>
+          <textarea
+            id="declineReason"
+            [formControl]="declineReason"
+            required
+            maxlength="1000"
+          ></textarea>
+          <button type="submit" class="secondary" [disabled]="busy()">Decline</button>
+        </form>
+      }
+    </section>
+  }
+
+  <section class="card">
+    <h2>Details</h2>
+    <dl>
+      <dt>Type</dt>
+      <dd>{{ claim.type | titlecase }}</dd>
+      <dt>Policy number</dt>
+      <dd>{{ claim.policyNumber }}</dd>
+      <dt>Estimated amount</dt>
+      <dd>{{ claim.estimatedAmount | currency: 'USD' }}</dd>
+      <dt>Incident</dt>
+      <dd>{{ claim.incidentDate | date: 'd MMM y' }}, {{ claim.incidentLocation }}</dd>
+      <dt>What happened</dt>
+      <dd>{{ claim.description }}</dd>
+      @for (question of questions(); track question.id) {
+        @if (question.answer) {
+          <dt>{{ question.question }}</dt>
+          <dd>{{ question.answer }}</dd>
+        }
+      }
+    </dl>
+  </section>
+}
