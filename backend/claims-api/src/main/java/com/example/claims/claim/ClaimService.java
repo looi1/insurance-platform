@@ -113,13 +113,19 @@ public class ClaimService {
         return perform(claimId, Claim::requestInformation, ClaimActionEnum.INFO_REQUESTED, officerId);
     }
 
-    /** Works only on the claimant's own claim. */
     @Transactional
     public Claim provideInformation(UUID claimantId, UUID claimId) {
-        Claim claim = findOwnClaim(claimantId, claimId);
-        claim.provideInformation();
-        recordHistory(claim, ClaimActionEnum.INFO_PROVIDED, claimantId);
-        return claim;
+        return performOnOwnClaim(claimantId, claimId, Claim::provideInformation, ClaimActionEnum.INFO_PROVIDED);
+    }
+
+    @Transactional
+    public Claim acceptOutcome(UUID claimantId, UUID claimId) {
+        return performOnOwnClaim(claimantId, claimId, Claim::acceptOutcome, ClaimActionEnum.OUTCOME_ACCEPTED);
+    }
+
+    @Transactional
+    public Claim declineOutcome(UUID claimantId, UUID claimId) {
+        return performOnOwnClaim(claimantId, claimId, Claim::declineOutcome, ClaimActionEnum.OUTCOME_DECLINED);
     }
 
     @Transactional
@@ -150,6 +156,14 @@ public class ClaimService {
     @Transactional
     public Claim settle(UUID claimId, UUID officerId) {
         return perform(claimId, Claim::settle, ClaimActionEnum.SETTLED, officerId);
+    }
+
+    private Claim performOnOwnClaim(
+            UUID claimantId, UUID claimId, Consumer<Claim> change, ClaimActionEnum action) {
+        Claim claim = findOwnClaim(claimantId, claimId);
+        change.accept(claim);
+        recordHistory(claim, action, claimantId);
+        return claim;
     }
 
     private Claim perform(UUID claimId, Consumer<Claim> change, ClaimActionEnum action, UUID performedBy) {

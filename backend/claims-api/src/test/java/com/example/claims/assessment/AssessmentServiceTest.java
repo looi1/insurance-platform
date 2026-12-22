@@ -160,6 +160,27 @@ class AssessmentServiceTest {
                 .satisfies(decision -> assertThat(decision.reason()).isEqualTo("Not covered"));
     }
 
+    @Test
+    void decliningWithdrawsTheDecisionAndKeepsTheReason() {
+        Assessment assessment = givenAssessment(true);
+        assessment.approve(AMOUNT, "Covered");
+
+        assessmentService.declineOutcome(USER_ID, CLAIM_ID, "Repairs cost more");
+
+        verify(claimService).declineOutcome(USER_ID, CLAIM_ID);
+        assertThat(assessment.getApprovedAmount()).isNull();
+        assertThat(assessment.getDecidedAt()).isNull();
+        assertThat(assessment.getDeclineReason()).isEqualTo("Repairs cost more");
+    }
+
+    @Test
+    void claimantCannotAcceptAnAmountThatHasChanged() {
+        givenAssessment(true).approve(AMOUNT, "Covered");
+
+        assertThatThrownBy(() -> assessmentService.acceptOutcome(USER_ID, CLAIM_ID, new BigDecimal("2500")))
+                .isInstanceOf(ApprovedAmountChangedException.class);
+    }
+
     private Assessment givenAssessment(boolean coverageConfirmed) {
         var assessment = new Assessment(CLAIM_ID);
         assessment.update(coverageConfirmed, AMOUNT, null);
