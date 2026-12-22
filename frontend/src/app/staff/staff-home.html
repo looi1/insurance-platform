@@ -34,6 +34,31 @@
   }
 }
 
+@if (metrics(); as metrics) {
+  <dl class="metrics">
+    <div class="card">
+      <dt>Open tasks</dt>
+      <dd>{{ metrics.openTasks }}</dd>
+    </div>
+    <div class="card">
+      <dt>My pending tasks</dt>
+      <dd>{{ metrics.myPendingTasks }}</dd>
+    </div>
+    <div class="card">
+      <dt>All pending tasks</dt>
+      <dd>{{ metrics.pendingTasks }}</dd>
+    </div>
+    <div class="card">
+      <dt>My completed tasks</dt>
+      <dd>{{ metrics.myCompletedTasks }}</dd>
+    </div>
+    <div class="card">
+      <dt>All completed tasks</dt>
+      <dd>{{ metrics.completedTasks }}</dd>
+    </div>
+  </dl>
+}
+
 @if (myClaims(); as list) {
   <h1>My claims</h1>
   @if (list.length) {

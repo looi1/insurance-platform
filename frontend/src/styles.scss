@@ -116,6 +116,22 @@ dd {
   white-space: pre-line;
 }
 
+.metrics {
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  margin-bottom: 1.5rem;
+
+  .card {
+    margin: 0;
+    padding: 1rem;
+  }
+
+  dd {
+    font-size: 1.75rem;
+    font-weight: 700;
+  }
+}
+
 .card {
   margin-bottom: 1.5rem;
   background: var(--surface);

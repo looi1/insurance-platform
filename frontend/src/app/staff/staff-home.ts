@@ -6,6 +6,7 @@ import { errorMessage } from '../api-error';
 import { AuthService } from '../auth/auth.service';
 import {
   Dashboard,
+  Metrics,
   MyClaim,
   Page,
   PendingApproval,
@@ -30,6 +31,7 @@ export class StaffHome {
   protected readonly queue = signal<Page<QueueClaim> | undefined>(undefined);
   protected readonly myClaims = signal<MyClaim[] | undefined>(undefined);
   protected readonly approvals = signal<PendingApproval[] | undefined>(undefined);
+  protected readonly metrics = signal<Metrics | undefined>(undefined);
   protected readonly dashboard = signal<Dashboard | undefined>(undefined);
   protected readonly error = signal('');
 
@@ -59,6 +61,9 @@ export class StaffHome {
         .subscribe({ next: (approvals) => this.approvals.set(approvals), error: showError });
       return;
     }
+    this.staffService
+      .getMetrics()
+      .subscribe({ next: (metrics) => this.metrics.set(metrics), error: showError });
     this.staffService
       .getMyClaims()
       .subscribe({ next: (claims) => this.myClaims.set(claims), error: showError });
