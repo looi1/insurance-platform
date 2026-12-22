@@ -42,6 +42,25 @@ npm start
 | PostgreSQL | localhost:15432 (database, user and password: `claims`) |
 | Kafka | localhost:9092 |
 
+## Demo accounts
+
+Loaded automatically with the `local` profile. Every password is `Password123!`.
+
+| Email | Role | Market |
+|---|---|---|
+| claimant1@example.com | Claimant | |
+| claimant2@example.com | Claimant | |
+| officer.sg@example.com | Officer | SG |
+| officer.my@example.com | Officer | MY |
+| manager@example.com | Manager | All |
+
+To log in from PowerShell:
+
+```powershell
+$body = @{ email = "officer.sg@example.com"; password = "Password123!" } | ConvertTo-Json
+Invoke-RestMethod http://localhost:8081/api/auth/login -Method Post -ContentType "application/json" -Body $body
+```
+
 ## Test
 
 ```powershell
