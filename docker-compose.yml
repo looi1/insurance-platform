@@ -16,5 +16,16 @@ services:
       interval: 5s
       retries: 10
 
+  kafka:
+    # The image's default settings run a single broker reachable at localhost:9092.
+    image: apache/kafka:4.1.1
+    ports:
+      - "127.0.0.1:9092:9092"
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+
 volumes:
   postgres-data:

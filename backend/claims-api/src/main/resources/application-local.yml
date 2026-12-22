@@ -4,6 +4,8 @@ spring:
     url: jdbc:postgresql://localhost:15432/claims
     username: claims
     password: claims
+  kafka:
+    bootstrap-servers: localhost:9092
 
 app:
   jwt:

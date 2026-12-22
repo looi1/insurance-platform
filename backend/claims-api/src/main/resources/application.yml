@@ -9,6 +9,8 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: validate
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
 
 server:
   port: 8081
@@ -17,3 +19,5 @@ app:
   jwt:
     secret: ${JWT_SECRET}
     expiry: 1h
+  kafka:
+    claim-events-topic: claims.events
