@@ -5,6 +5,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -26,6 +27,10 @@ public class Assignment {
     /** When the officer last worked on the claim. */
     private Instant lastUpdatedAt;
 
+    /** Rejects one of two actions on the same claim at the same moment. */
+    @Version
+    private long version;
+
     /** Required by JPA. */
     protected Assignment() {
     }
@@ -35,6 +40,10 @@ public class Assignment {
         this.officerId = officerId;
         this.assignedAt = Instant.now();
         this.lastUpdatedAt = assignedAt;
+    }
+
+    public void recordProgress() {
+        this.lastUpdatedAt = Instant.now();
     }
 
     public UUID getClaimId() {
