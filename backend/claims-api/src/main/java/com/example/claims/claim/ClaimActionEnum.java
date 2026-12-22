@@ -3,5 +3,6 @@ package com.example.claims.claim;
 /** What can appear in a claim's history. Each feature adds its own actions. */
 public enum ClaimActionEnum {
     SUBMITTED,
-    EDITED
+    EDITED,
+    PICKED_UP
 }

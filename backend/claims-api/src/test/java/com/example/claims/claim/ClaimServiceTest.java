@@ -52,7 +52,7 @@ class ClaimServiceTest {
         assertThat(saved.getValue().getVehicleRegistration()).isEqualTo("SGX1234A");
         assertThat(response.vehicleRegistration()).isEqualTo("***");
         assertThat(response.policyNumber()).isEqualTo("***123");
-        assertHistoryRecorded(ClaimActionEnum.SUBMITTED);
+        assertHistoryRecorded(ClaimActionEnum.SUBMITTED, CLAIMANT_ID);
     }
 
     @Test
@@ -111,7 +111,7 @@ class ClaimServiceTest {
         assertThat(claim.getDescription()).isEqualTo("New description");
         assertThat(claim.getPolicyNumber()).isEqualTo("POL-999");
         assertThat(claim.getVehicleRegistration()).isEqualTo("SGX1234A");
-        assertHistoryRecorded(ClaimActionEnum.EDITED);
+        assertHistoryRecorded(ClaimActionEnum.EDITED, CLAIMANT_ID);
     }
 
     @Test
@@ -133,11 +133,23 @@ class ClaimServiceTest {
         verifyNoInteractions(claimHistoryRepository);
     }
 
-    private void assertHistoryRecorded(ClaimActionEnum action) {
+    @Test
+    void pickingUpChangesTheStatusAndRecordsTheOfficer() {
+        UUID officerId = UUID.randomUUID();
+        Claim claim = new Claim("CLM-1001", CLAIMANT_ID, motorClaim().toDetails());
+        when(claimRepository.findById(CLAIM_ID)).thenReturn(Optional.of(claim));
+
+        claimService.pickUp(CLAIM_ID, officerId);
+
+        assertThat(claim.getStatus()).isEqualTo(ClaimStatusEnum.UNDER_REVIEW);
+        assertHistoryRecorded(ClaimActionEnum.PICKED_UP, officerId);
+    }
+
+    private void assertHistoryRecorded(ClaimActionEnum action, UUID performedBy) {
         var history = ArgumentCaptor.forClass(ClaimHistory.class);
         verify(claimHistoryRepository).save(history.capture());
         assertThat(history.getValue().getAction()).isEqualTo(action);
-        assertThat(history.getValue().getPerformedBy()).isEqualTo(CLAIMANT_ID);
+        assertThat(history.getValue().getPerformedBy()).isEqualTo(performedBy);
     }
 
     private static EditClaimRequest editRequest(String answer, String policyNumber, String vehicleRegistration) {
