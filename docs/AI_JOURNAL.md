@@ -169,3 +169,15 @@ A running log of how I worked with AI (Claude Code) on this project.
 - **Why:** masked sentitive informations
 
 ---
+
+## Assignment
+
+### 25. Tracking progress: Overrode
+- **AI suggested:** Storing only which officer picked up a claim and when.
+- **Result:** Added `last_updated_at`, which shows when the officer last worked on the claim.
+- **Why:** So we can check on the progress of each claim.
+
+### 26. Teams: Overrode
+- **AI suggested:** Treating all officers as one team.
+- **Result:** Each officer belongs to a team. The queue of new claims is still shared.
+- **Why:** So we can see each team's workload and performance later.
