@@ -14,6 +14,7 @@ import com.example.claims.claim.Claim;
 import com.example.claims.claim.ClaimService;
 import com.example.claims.claim.ClaimStatusEnum;
 import com.example.claims.claim.InvalidClaimStatusException;
+import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -63,5 +64,25 @@ class AssignmentServiceTest {
         assertThatThrownBy(() -> assignmentService.pickUp(OFFICER_ID, CLAIM_ID))
                 .isInstanceOf(InvalidClaimStatusException.class);
         verifyNoInteractions(assignmentRepository);
+    }
+
+    @Test
+    void droppingRemovesTheAssignment() {
+        var assignment = new Assignment(CLAIM_ID, OFFICER_ID);
+        when(assignmentRepository.findByClaimIdAndOfficerId(CLAIM_ID, OFFICER_ID)).thenReturn(Optional.of(assignment));
+
+        assignmentService.drop(OFFICER_ID, CLAIM_ID);
+
+        verify(claimService).drop(CLAIM_ID, OFFICER_ID);
+        verify(assignmentRepository).delete(assignment);
+    }
+
+    @Test
+    void officerCannotDropAClaimThatIsNotTheirs() {
+        when(assignmentRepository.findByClaimIdAndOfficerId(CLAIM_ID, OFFICER_ID)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> assignmentService.drop(OFFICER_ID, CLAIM_ID))
+                .isInstanceOf(NotAssignedException.class);
+        verifyNoInteractions(claimService);
     }
 }

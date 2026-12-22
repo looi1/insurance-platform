@@ -2,11 +2,14 @@ package com.example.claims.assignment;
 
 import com.example.claims.assignment.dto.MyClaimResponse;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
 public interface AssignmentRepository extends JpaRepository<Assignment, UUID> {
+
+    Optional<Assignment> findByClaimIdAndOfficerId(UUID claimId, UUID officerId);
 
     /** The officer's unfinished claims. Those left longest without progress come first. */
     @Query("""

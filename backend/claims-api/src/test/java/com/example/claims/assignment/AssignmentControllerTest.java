@@ -1,5 +1,7 @@
 package com.example.claims.assignment;
 
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
@@ -97,6 +99,23 @@ class AssignmentControllerTest {
 
         mockMvc.perform(post("/api/staff/claims/{id}/pickup", CLAIM_ID).with(userWithRole("OFFICER")))
                 .andExpect(status().isConflict());
+    }
+
+    @Test
+    void officerDropsAClaim() throws Exception {
+        mockMvc.perform(post("/api/staff/claims/{id}/drop", CLAIM_ID).with(userWithRole("OFFICER")))
+                .andExpect(status().isNoContent());
+
+        verify(assignmentService).drop(USER_ID, CLAIM_ID);
+    }
+
+    @Test
+    void returns403WhenDroppingSomeoneElsesClaim() throws Exception {
+        doThrow(new NotAssignedException()).when(assignmentService).drop(USER_ID, CLAIM_ID);
+
+        mockMvc.perform(post("/api/staff/claims/{id}/drop", CLAIM_ID).with(userWithRole("OFFICER")))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.detail").value("This claim is not assigned to you"));
     }
 
     @ParameterizedTest

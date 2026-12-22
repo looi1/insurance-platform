@@ -1,5 +1,6 @@
 package com.example.claims.common;
 
+import com.example.claims.assignment.NotAssignedException;
 import com.example.claims.claim.ClaimNotFoundException;
 import com.example.claims.claim.InvalidClaimStatusException;
 import com.example.claims.claim.WrongAnswerException;
@@ -34,6 +35,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(WrongAnswerException.class)
     ProblemDetail handleWrongAnswer(WrongAnswerException exception) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, exception.getMessage());
+    }
+
+    @ExceptionHandler(NotAssignedException.class)
+    ProblemDetail handleNotAssigned(NotAssignedException exception) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, exception.getMessage());
     }
 

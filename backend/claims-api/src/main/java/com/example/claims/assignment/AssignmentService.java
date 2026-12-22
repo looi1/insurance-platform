@@ -40,4 +40,13 @@ public class AssignmentService {
         return new AssignmentResponse(
                 claimId, claim.getClaimNumber(), claim.getStatus(), assignment.getAssignedAt());
     }
+
+    /** The assignment is removed so another officer can take the claim. The history keeps who had it. */
+    @Transactional
+    public void drop(UUID officerId, UUID claimId) {
+        Assignment assignment = assignmentRepository.findByClaimIdAndOfficerId(claimId, officerId)
+                .orElseThrow(NotAssignedException::new);
+        claimService.drop(claimId, officerId);
+        assignmentRepository.delete(assignment);
+    }
 }
