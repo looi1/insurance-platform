@@ -11,6 +11,7 @@ import jakarta.persistence.Version;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Locale;
 import java.util.UUID;
 
 /** Has no status setter: the status changes only through actions, which check the current status first. */
@@ -86,6 +87,16 @@ public class Claim {
 
     public void settle() {
         changeStatus("settle", ClaimStatusEnum.APPROVED, ClaimStatusEnum.SETTLED);
+    }
+
+    /** Checks the answer against the vehicle or address, ignoring capitals and spaces. */
+    public boolean isCorrectAnswer(String answer) {
+        String expected = type == ClaimTypeEnum.MOTOR ? vehicleRegistration : propertyAddress;
+        return normalise(expected).equals(normalise(answer));
+    }
+
+    private static String normalise(String value) {
+        return value.replaceAll("\\s", "").toUpperCase(Locale.ROOT);
     }
 
     private void changeStatus(String action, ClaimStatusEnum required, ClaimStatusEnum next) {

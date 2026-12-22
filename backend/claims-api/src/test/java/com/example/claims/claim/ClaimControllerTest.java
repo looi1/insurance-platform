@@ -93,6 +93,20 @@ class ClaimControllerTest {
                 .andExpect(status().isNotFound());
     }
 
+    @Test
+    void returns403WhenTheAnswerIsWrong() throws Exception {
+        UUID claimId = UUID.randomUUID();
+        when(claimService.revealPolicyNumber(USER_ID, claimId, "SGX9999Z")).thenThrow(new WrongAnswerException());
+
+        mockMvc.perform(post("/api/claims/{id}/policy-number", claimId)
+                        .with(userWithRole("CLAIMANT"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"answer": "SGX9999Z"}"""))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.detail").value("The answer does not match our records"));
+    }
+
     private ResultActions submit(String role, String body) throws Exception {
         return mockMvc.perform(post("/api/claims")
                 .with(userWithRole(role))

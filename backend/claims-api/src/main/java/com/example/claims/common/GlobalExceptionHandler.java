@@ -1,6 +1,7 @@
 package com.example.claims.common;
 
 import com.example.claims.claim.ClaimNotFoundException;
+import com.example.claims.claim.WrongAnswerException;
 import java.util.Map;
 import java.util.TreeMap;
 import org.springframework.http.HttpHeaders;
@@ -27,6 +28,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(ClaimNotFoundException.class)
     ProblemDetail handleClaimNotFound(ClaimNotFoundException exception) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, exception.getMessage());
+    }
+
+    @ExceptionHandler(WrongAnswerException.class)
+    ProblemDetail handleWrongAnswer(WrongAnswerException exception) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, exception.getMessage());
     }
 
     /** Adds which fields were invalid, so the frontend can show each message beside its field. */

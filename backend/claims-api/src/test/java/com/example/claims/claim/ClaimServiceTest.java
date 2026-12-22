@@ -45,14 +45,13 @@ class ClaimServiceTest {
         assertThat(response.claimNumber()).isEqualTo("CLM-1001");
         assertThat(response.status()).isEqualTo(ClaimStatusEnum.SUBMITTED);
         assertThat(saved.getValue().getVehicleRegistration()).isEqualTo("SGX1234A");
-        assertThat(response.vehicleRegistration()).isEqualTo("***34A");
+        assertThat(response.vehicleRegistration()).isEqualTo("***");
         assertThat(response.policyNumber()).isEqualTo("***123");
     }
 
     @Test
     void returnsTheClaimantsOwnClaim() {
-        Claim claim = new Claim("CLM-1001", CLAIMANT_ID, motorClaim().toDetails());
-        when(claimRepository.findByIdAndClaimantId(CLAIM_ID, CLAIMANT_ID)).thenReturn(Optional.of(claim));
+        givenOwnClaim(motorClaim());
 
         assertThat(claimService.getOwnClaim(CLAIMANT_ID, CLAIM_ID).claimNumber()).isEqualTo("CLM-1001");
     }
@@ -63,6 +62,47 @@ class ClaimServiceTest {
 
         assertThatThrownBy(() -> claimService.getOwnClaim(CLAIMANT_ID, CLAIM_ID))
                 .isInstanceOf(ClaimNotFoundException.class);
+    }
+
+    @Test
+    void revealsThePolicyNumberWhenTheVehicleMatches() {
+        givenOwnClaim(motorClaim());
+
+        assertThat(claimService.revealPolicyNumber(CLAIMANT_ID, CLAIM_ID, " sgx 1234a ").policyNumber())
+                .isEqualTo("POL-123");
+    }
+
+    @Test
+    void revealsThePolicyNumberWhenTheAddressMatches() {
+        givenOwnClaim(propertyClaim());
+
+        assertThat(claimService.revealPolicyNumber(CLAIMANT_ID, CLAIM_ID, "1 main street").policyNumber())
+                .isEqualTo("POL-456");
+    }
+
+    @Test
+    void doesNotRevealThePolicyNumberWhenTheAnswerIsWrong() {
+        givenOwnClaim(motorClaim());
+
+        assertThatThrownBy(() -> claimService.revealPolicyNumber(CLAIMANT_ID, CLAIM_ID, "SGX9999Z"))
+                .isInstanceOf(WrongAnswerException.class);
+    }
+
+    private void givenOwnClaim(ClaimRequest request) {
+        Claim claim = new Claim("CLM-1001", CLAIMANT_ID, request.toDetails());
+        when(claimRepository.findByIdAndClaimantId(CLAIM_ID, CLAIMANT_ID)).thenReturn(Optional.of(claim));
+    }
+
+    private static ClaimRequest propertyClaim() {
+        return new ClaimRequest(
+                ClaimTypeEnum.PROPERTY,
+                "POL-456",
+                new BigDecimal("900.00"),
+                LocalDate.of(2026, 1, 15),
+                "Home",
+                "Water leak",
+                null,
+                "1 Main Street");
     }
 
     private static ClaimRequest motorClaim() {

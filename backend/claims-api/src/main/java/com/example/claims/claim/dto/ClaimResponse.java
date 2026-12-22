@@ -10,7 +10,8 @@ import java.time.LocalDate;
 import java.util.UUID;
 
 /**
- * What a claimant sees. The policy number, vehicle and address are masked.
+ * What a claimant sees. The policy number is masked. The vehicle and address are fully hidden,
+ * because they are the answers that reveal the policy number.
  * Staff-only details, such as the reserve, must never be added here.
  */
 public record ClaimResponse(
@@ -38,7 +39,7 @@ public record ClaimResponse(
                 claim.getIncidentDate(),
                 claim.getIncidentLocation(),
                 claim.getDescription(),
-                MaskingUtil.maskAllButEnd(claim.getVehicleRegistration()),
+                MaskingUtil.hide(claim.getVehicleRegistration()),
                 MaskingUtil.hide(claim.getPropertyAddress()),
                 claim.getSubmittedAt());
     }

@@ -2,6 +2,7 @@ package com.example.claims.claim;
 
 import com.example.claims.claim.dto.ClaimRequest;
 import com.example.claims.claim.dto.ClaimResponse;
+import com.example.claims.claim.dto.PolicyNumberResponse;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,8 +25,24 @@ public class ClaimService {
 
     @Transactional(readOnly = true)
     public ClaimResponse getOwnClaim(UUID claimantId, UUID claimId) {
+        return ClaimResponse.from(findOwnClaim(claimantId, claimId));
+    }
+
+    @Transactional(readOnly = true)
+    public PolicyNumberResponse revealPolicyNumber(UUID claimantId, UUID claimId, String answer) {
+        Claim claim = findOwnClaim(claimantId, claimId);
+        requireCorrectAnswer(claim, answer);
+        return new PolicyNumberResponse(claim.getPolicyNumber());
+    }
+
+    private Claim findOwnClaim(UUID claimantId, UUID claimId) {
         return claimRepository.findByIdAndClaimantId(claimId, claimantId)
-                .map(ClaimResponse::from)
                 .orElseThrow(() -> new ClaimNotFoundException(claimId));
+    }
+
+    private void requireCorrectAnswer(Claim claim, String answer) {
+        if (!claim.isCorrectAnswer(answer)) {
+            throw new WrongAnswerException();
+        }
     }
 }
