@@ -13,6 +13,7 @@ public record AssessmentResponse(
         BigDecimal approvedAmount,
         String decisionReason,
         String sendBackReason,
+        String declineReason,
         Instant decidedAt,
         Instant settledAt) {
 
@@ -25,6 +26,7 @@ public record AssessmentResponse(
                 assessment.getApprovedAmount(),
                 assessment.getDecisionReason(),
                 assessment.getSendBackReason(),
+                assessment.getDeclineReason(),
                 assessment.getDecidedAt(),
                 assessment.getSettledAt());
     }

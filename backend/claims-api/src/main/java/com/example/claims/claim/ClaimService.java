@@ -8,6 +8,7 @@ import com.example.claims.claim.dto.PolicyNumberResponse;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -20,10 +21,15 @@ public class ClaimService {
 
     private final ClaimRepository claimRepository;
     private final ClaimHistoryRepository claimHistoryRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
-    public ClaimService(ClaimRepository claimRepository, ClaimHistoryRepository claimHistoryRepository) {
+    public ClaimService(
+            ClaimRepository claimRepository,
+            ClaimHistoryRepository claimHistoryRepository,
+            ApplicationEventPublisher eventPublisher) {
         this.claimRepository = claimRepository;
         this.claimHistoryRepository = claimHistoryRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional
@@ -32,6 +38,14 @@ public class ClaimService {
         Claim claim = claimRepository.save(new Claim(claimNumber, claimantId, request.toDetails()));
         recordHistory(claim, ClaimActionEnum.SUBMITTED, claimantId);
         return ClaimResponse.from(claim);
+    }
+
+    /** Newest first. */
+    @Transactional(readOnly = true)
+    public List<ClaimResponse> getOwnClaims(UUID claimantId) {
+        return claimRepository.findByClaimantIdOrderBySubmittedAtDesc(claimantId).stream()
+                .map(ClaimResponse::from)
+                .toList();
     }
 
     @Transactional(readOnly = true)
@@ -99,13 +113,19 @@ public class ClaimService {
         return perform(claimId, Claim::requestInformation, ClaimActionEnum.INFO_REQUESTED, officerId);
     }
 
-    /** Works only on the claimant's own claim. */
     @Transactional
     public Claim provideInformation(UUID claimantId, UUID claimId) {
-        Claim claim = findOwnClaim(claimantId, claimId);
-        claim.provideInformation();
-        recordHistory(claim, ClaimActionEnum.INFO_PROVIDED, claimantId);
-        return claim;
+        return performOnOwnClaim(claimantId, claimId, Claim::provideInformation, ClaimActionEnum.INFO_PROVIDED);
+    }
+
+    @Transactional
+    public Claim acceptOutcome(UUID claimantId, UUID claimId) {
+        return performOnOwnClaim(claimantId, claimId, Claim::acceptOutcome, ClaimActionEnum.OUTCOME_ACCEPTED);
+    }
+
+    @Transactional
+    public Claim declineOutcome(UUID claimantId, UUID claimId) {
+        return performOnOwnClaim(claimantId, claimId, Claim::declineOutcome, ClaimActionEnum.OUTCOME_DECLINED);
     }
 
     @Transactional
@@ -138,6 +158,14 @@ public class ClaimService {
         return perform(claimId, Claim::settle, ClaimActionEnum.SETTLED, officerId);
     }
 
+    private Claim performOnOwnClaim(
+            UUID claimantId, UUID claimId, Consumer<Claim> change, ClaimActionEnum action) {
+        Claim claim = findOwnClaim(claimantId, claimId);
+        change.accept(claim);
+        recordHistory(claim, action, claimantId);
+        return claim;
+    }
+
     private Claim perform(UUID claimId, Consumer<Claim> change, ClaimActionEnum action, UUID performedBy) {
         Claim claim = findClaim(claimId);
         change.accept(claim);
@@ -148,6 +176,8 @@ public class ClaimService {
     /** Runs in the caller's transaction, so a change is never saved without its history. */
     private void recordHistory(Claim claim, ClaimActionEnum action, UUID performedBy) {
         claimHistoryRepository.save(new ClaimHistory(claim.getId(), action, performedBy));
+        // Reaches Kafka only after the transaction commits. See ClaimEventPublisher.
+        eventPublisher.publishEvent(ClaimEvent.of(claim, action));
     }
 
     private Claim findClaim(UUID claimId) {

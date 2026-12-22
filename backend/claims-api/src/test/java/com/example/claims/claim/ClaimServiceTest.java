@@ -21,6 +21,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 
 @ExtendWith(MockitoExtension.class)
 class ClaimServiceTest {
@@ -33,6 +34,9 @@ class ClaimServiceTest {
 
     @Mock
     private ClaimHistoryRepository claimHistoryRepository;
+
+    @Mock
+    private ApplicationEventPublisher eventPublisher;
 
     @InjectMocks
     private ClaimService claimService;
@@ -158,11 +162,16 @@ class ClaimServiceTest {
         assertHistoryRecorded(ClaimActionEnum.RETURNED_TO_QUEUE, officerId);
     }
 
+    /** Every recorded change must also be announced. */
     private void assertHistoryRecorded(ClaimActionEnum action, UUID performedBy) {
         var history = ArgumentCaptor.forClass(ClaimHistory.class);
         verify(claimHistoryRepository).save(history.capture());
         assertThat(history.getValue().getAction()).isEqualTo(action);
         assertThat(history.getValue().getPerformedBy()).isEqualTo(performedBy);
+
+        var event = ArgumentCaptor.forClass(ClaimEvent.class);
+        verify(eventPublisher).publishEvent(event.capture());
+        assertThat(event.getValue().action()).isEqualTo(action);
     }
 
     private static EditClaimRequest editRequest(String answer, String policyNumber, String vehicleRegistration) {

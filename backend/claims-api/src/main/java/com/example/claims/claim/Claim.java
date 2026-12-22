@@ -124,8 +124,18 @@ public class Claim {
         changeStatus("reject", ClaimStatusEnum.UNDER_REVIEW, ClaimStatusEnum.REJECTED);
     }
 
+    /** The claimant agrees to the approved amount, so it can be paid. */
+    public void acceptOutcome() {
+        changeStatus("accept the outcome of", ClaimStatusEnum.APPROVED, ClaimStatusEnum.ACCEPTED);
+    }
+
+    /** The claimant disagrees with the approved amount, so the officer reviews the claim again. */
+    public void declineOutcome() {
+        changeStatus("decline the outcome of", ClaimStatusEnum.APPROVED, ClaimStatusEnum.UNDER_REVIEW);
+    }
+
     public void settle() {
-        changeStatus("settle", ClaimStatusEnum.APPROVED, ClaimStatusEnum.SETTLED);
+        changeStatus("settle", ClaimStatusEnum.ACCEPTED, ClaimStatusEnum.SETTLED);
     }
 
     /** Checks the answer against the vehicle registration or property postcode, ignoring capitals and spaces. */

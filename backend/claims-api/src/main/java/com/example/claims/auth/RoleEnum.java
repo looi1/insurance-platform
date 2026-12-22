@@ -8,4 +8,8 @@ public enum RoleEnum {
     public boolean isStaff() {
         return this == OFFICER || this == MANAGER;
     }
+
+    public boolean isManager() {
+        return this == MANAGER;
+    }
 }
