@@ -98,8 +98,8 @@ public class AssessmentService {
     }
 
     /**
-     * An assessment left by an earlier officer must be saved again before deciding, because the
-     * claimant may have edited the claim while it was back in the queue.
+     * An assessment left by an earlier officer must be saved again before deciding, so the officer
+     * who decides has checked the findings themselves.
      */
     private Assessment findReviewedAssessment(Assignment assignment) {
         return assessmentRepository.findByClaimId(assignment.getClaimId())

@@ -52,6 +52,9 @@ public class Claim {
 
     private Instant submittedAt;
 
+    /** Set at the first pickup and never cleared, even if the claim returns to the queue. */
+    private boolean reviewStarted;
+
     @Version
     private long version;
 
@@ -67,14 +70,18 @@ public class Claim {
         setDetails(details);
     }
 
-    /** Allowed only before an officer picks the claim up. */
+    /** Allowed only before an officer first picks the claim up. */
     public void edit(ClaimDetails details) {
-        requireStatus("edit", ClaimStatusEnum.SUBMITTED);
+        if (reviewStarted) {
+            throw new InvalidClaimStatusException(
+                    "Cannot edit claim %s because its review has started".formatted(claimNumber));
+        }
         setDetails(details);
     }
 
     public void pickUp() {
         changeStatus("pick up", ClaimStatusEnum.SUBMITTED, ClaimStatusEnum.UNDER_REVIEW);
+        reviewStarted = true;
     }
 
     /** Puts the claim back in the queue for another officer. */
@@ -153,6 +160,11 @@ public class Claim {
         this.vehicleRegistration = details.vehicleRegistration();
         this.propertyAddress = details.propertyAddress();
         this.propertyPostcode = details.propertyPostcode();
+    }
+
+    /** Whether the claimant can still edit the claim. */
+    public boolean isEditable() {
+        return !reviewStarted;
     }
 
     public UUID getId() {

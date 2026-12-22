@@ -90,6 +90,19 @@ class ClaimTest {
         assertThat(claim.getEstimatedAmount()).isEqualByComparingTo("2500.00");
     }
 
+    @Test
+    void claimCannotBeEditedAfterItReturnsToTheQueue() {
+        Claim claim = newClaim();
+        claim.pickUp();
+        claim.drop();
+
+        assertThat(claim.getStatus()).isEqualTo(ClaimStatusEnum.SUBMITTED);
+        assertThat(claim.isEditable()).isFalse();
+        assertThatThrownBy(() -> claim.edit(detailsWithAmount("3000.00")))
+                .isInstanceOf(InvalidClaimStatusException.class)
+                .hasMessageContaining("review has started");
+    }
+
     private static Stream<Arguments> actionsInTheWrongStatus() {
         return Arrays.stream(Action.values())
                 .flatMap(action -> Arrays.stream(ClaimStatusEnum.values())
