@@ -22,7 +22,8 @@ public record ClaimRequest(
         @NotBlank @Size(max = 255) String incidentLocation,
         @NotBlank @Size(max = 2000) String description,
         @Size(max = 20) String vehicleRegistration,
-        @Size(max = 255) String propertyAddress) {
+        @Size(max = 255) String propertyAddress,
+        @Size(max = 10) String propertyPostcode) {
 
     @Schema(hidden = true)
     @AssertTrue(message = "Vehicle registration is required for a motor claim")
@@ -36,6 +37,12 @@ public record ClaimRequest(
         return type != ClaimTypeEnum.PROPERTY || StringUtils.hasText(propertyAddress);
     }
 
+    @Schema(hidden = true)
+    @AssertTrue(message = "Property postcode is required for a property claim")
+    public boolean isPropertyPostcodeProvided() {
+        return type != ClaimTypeEnum.PROPERTY || StringUtils.hasText(propertyPostcode);
+    }
+
     public ClaimDetails toDetails() {
         return new ClaimDetails(
                 type,
@@ -45,6 +52,7 @@ public record ClaimRequest(
                 incidentLocation,
                 description,
                 vehicleRegistration,
-                propertyAddress);
+                propertyAddress,
+                propertyPostcode);
     }
 }

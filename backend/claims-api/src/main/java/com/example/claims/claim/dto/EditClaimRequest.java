@@ -15,7 +15,7 @@ import org.springframework.util.StringUtils;
 
 /**
  * The answer is checked before anything changes. The frontend only has masked versions of the last
- * three fields, so leaving one empty keeps its current value. The claim type cannot be changed.
+ * four fields, so leaving one empty keeps its current value. The claim type cannot be changed.
  */
 public record EditClaimRequest(
         @NotBlank String answer,
@@ -25,7 +25,8 @@ public record EditClaimRequest(
         @NotBlank @Size(max = 2000) String description,
         @Size(max = 50) @Pattern(regexp = NOT_MASKED, message = MASKED_MESSAGE) String policyNumber,
         @Size(max = 20) @Pattern(regexp = NOT_MASKED, message = MASKED_MESSAGE) String vehicleRegistration,
-        @Size(max = 255) @Pattern(regexp = NOT_MASKED, message = MASKED_MESSAGE) String propertyAddress) {
+        @Size(max = 255) @Pattern(regexp = NOT_MASKED, message = MASKED_MESSAGE) String propertyAddress,
+        @Size(max = 10) @Pattern(regexp = NOT_MASKED, message = MASKED_MESSAGE) String propertyPostcode) {
 
     /** Stops a masked value, such as ***123, from being saved over the real one. */
     private static final String NOT_MASKED = "[^*]*";
@@ -40,7 +41,8 @@ public record EditClaimRequest(
                 incidentLocation,
                 description,
                 valueOrCurrent(vehicleRegistration, current.getVehicleRegistration()),
-                valueOrCurrent(propertyAddress, current.getPropertyAddress()));
+                valueOrCurrent(propertyAddress, current.getPropertyAddress()),
+                valueOrCurrent(propertyPostcode, current.getPropertyPostcode()));
     }
 
     private static String valueOrCurrent(String value, String current) {

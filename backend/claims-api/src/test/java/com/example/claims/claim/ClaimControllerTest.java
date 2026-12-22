@@ -63,11 +63,13 @@ class ClaimControllerTest {
     }
 
     @Test
-    void rejectsAPropertyClaimWithoutAnAddress() throws Exception {
+    void rejectsAPropertyClaimWithoutAnAddressAndPostcode() throws Exception {
         submit("CLAIMANT", claimJson("PROPERTY", "2026-01-15", ""))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors.propertyAddressProvided")
-                        .value("Property address is required for a property claim"));
+                        .value("Property address is required for a property claim"))
+                .andExpect(jsonPath("$.errors.propertyPostcodeProvided")
+                        .value("Property postcode is required for a property claim"));
     }
 
     @Test

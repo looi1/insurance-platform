@@ -126,6 +126,7 @@ class ClaimTest {
                 "Orchard Road",
                 "Rear-ended at a traffic light",
                 "SGX1234A",
+                null,
                 null);
     }
 }

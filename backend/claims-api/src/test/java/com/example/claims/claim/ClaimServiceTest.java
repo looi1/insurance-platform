@@ -74,10 +74,10 @@ class ClaimServiceTest {
     }
 
     @Test
-    void revealsThePolicyNumberWhenTheAddressMatches() {
+    void revealsThePolicyNumberWhenThePostcodeMatches() {
         givenOwnClaim(propertyClaim());
 
-        assertThat(claimService.revealPolicyNumber(CLAIMANT_ID, CLAIM_ID, "1 main street").policyNumber())
+        assertThat(claimService.revealPolicyNumber(CLAIMANT_ID, CLAIM_ID, "23 8801").policyNumber())
                 .isEqualTo("POL-456");
     }
 
@@ -86,6 +86,14 @@ class ClaimServiceTest {
         givenOwnClaim(motorClaim());
 
         assertThatThrownBy(() -> claimService.revealPolicyNumber(CLAIMANT_ID, CLAIM_ID, "SGX9999Z"))
+                .isInstanceOf(WrongAnswerException.class);
+    }
+
+    @Test
+    void theAddressIsNotAnAnswer() {
+        givenOwnClaim(propertyClaim());
+
+        assertThatThrownBy(() -> claimService.revealPolicyNumber(CLAIMANT_ID, CLAIM_ID, "1 Main Street"))
                 .isInstanceOf(WrongAnswerException.class);
     }
 
@@ -118,6 +126,7 @@ class ClaimServiceTest {
                 "New description",
                 policyNumber,
                 vehicleRegistration,
+                null,
                 null);
     }
 
@@ -136,7 +145,8 @@ class ClaimServiceTest {
                 "Home",
                 "Water leak",
                 null,
-                "1 Main Street");
+                "1 Main Street",
+                "238801");
     }
 
     private static ClaimRequest motorClaim() {
@@ -148,6 +158,7 @@ class ClaimServiceTest {
                 "Orchard Road",
                 "Rear-ended at a traffic light",
                 "SGX1234A",
+                null,
                 null);
     }
 }

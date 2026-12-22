@@ -10,8 +10,8 @@ import java.time.LocalDate;
 import java.util.UUID;
 
 /**
- * What a claimant sees. The policy number is masked. The vehicle and address are fully hidden,
- * because they are the answers that reveal the policy number.
+ * What a claimant sees. The policy number is masked, and the vehicle, address and postcode are
+ * fully hidden. The vehicle and postcode are the answers that reveal the policy number.
  * Staff-only details, such as the reserve, must never be added here.
  */
 public record ClaimResponse(
@@ -26,6 +26,7 @@ public record ClaimResponse(
         String description,
         String vehicleRegistration,
         String propertyAddress,
+        String propertyPostcode,
         Instant submittedAt) {
 
     public static ClaimResponse from(Claim claim) {
@@ -41,6 +42,7 @@ public record ClaimResponse(
                 claim.getDescription(),
                 MaskingUtil.hide(claim.getVehicleRegistration()),
                 MaskingUtil.hide(claim.getPropertyAddress()),
+                MaskingUtil.hide(claim.getPropertyPostcode()),
                 claim.getSubmittedAt());
     }
 }

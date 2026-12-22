@@ -15,6 +15,7 @@ CREATE TABLE claims.claims (
     description          VARCHAR(2000)  NOT NULL,
     vehicle_registration VARCHAR(20),
     property_address     VARCHAR(255),
+    property_postcode    VARCHAR(10),
     submitted_at         TIMESTAMPTZ    NOT NULL,
     -- Goes up with every change, so two people cannot overwrite each other's update.
     version              BIGINT         NOT NULL,
@@ -24,7 +25,7 @@ CREATE TABLE claims.claims (
     CONSTRAINT claims_amount_positive CHECK (estimated_amount > 0),
     CONSTRAINT claims_type_has_details CHECK (
         (type = 'MOTOR' AND vehicle_registration IS NOT NULL)
-        OR (type = 'PROPERTY' AND property_address IS NOT NULL))
+        OR (type = 'PROPERTY' AND property_address IS NOT NULL AND property_postcode IS NOT NULL))
 );
 
 CREATE INDEX claims_claimant_idx ON claims.claims (claimant_id);

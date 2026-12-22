@@ -12,5 +12,6 @@ public record ClaimDetails(
         String incidentLocation,
         String description,
         String vehicleRegistration,
-        String propertyAddress) {
+        String propertyAddress,
+        String propertyPostcode) {
 }

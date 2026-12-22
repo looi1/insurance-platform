@@ -1,6 +1,6 @@
 package com.example.claims.claim;
 
-/** Thrown when a claimant's answer does not match the vehicle or address on the claim. */
+/** Thrown when a claimant's answer does not match the vehicle registration or postcode on the claim. */
 public class WrongAnswerException extends RuntimeException {
 
     public WrongAnswerException() {

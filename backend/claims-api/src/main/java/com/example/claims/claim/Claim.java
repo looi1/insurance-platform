@@ -48,6 +48,8 @@ public class Claim {
 
     private String propertyAddress;
 
+    private String propertyPostcode;
+
     private Instant submittedAt;
 
     @Version
@@ -95,9 +97,9 @@ public class Claim {
         changeStatus("settle", ClaimStatusEnum.APPROVED, ClaimStatusEnum.SETTLED);
     }
 
-    /** Checks the answer against the vehicle or address, ignoring capitals and spaces. */
+    /** Checks the answer against the vehicle registration or property postcode, ignoring capitals and spaces. */
     public boolean isCorrectAnswer(String answer) {
-        String expected = type == ClaimTypeEnum.MOTOR ? vehicleRegistration : propertyAddress;
+        String expected = type == ClaimTypeEnum.MOTOR ? vehicleRegistration : propertyPostcode;
         return normalise(expected).equals(normalise(answer));
     }
 
@@ -126,6 +128,7 @@ public class Claim {
         this.description = details.description();
         this.vehicleRegistration = details.vehicleRegistration();
         this.propertyAddress = details.propertyAddress();
+        this.propertyPostcode = details.propertyPostcode();
     }
 
     public UUID getId() {
@@ -174,6 +177,10 @@ public class Claim {
 
     public String getPropertyAddress() {
         return propertyAddress;
+    }
+
+    public String getPropertyPostcode() {
+        return propertyPostcode;
     }
 
     public Instant getSubmittedAt() {
