@@ -24,3 +24,6 @@
 - Asked for one feature at a time, with a proposal and my approval before any code.
 - Approved the setup proposal: worker and shared contracts wait until the Kafka
   feature, and tables arrive with the feature that needs them.
+- Java 21 instead of the proposed 25, because it was the JDK installed and Spring Boot 4 supports it.
+- The AI proposed port 5433 for PostgreSQL after checking only 5432. PostgreSQL 11 was
+  already using 5433, so the container failed to start. Changed to 15432.
