@@ -5,5 +5,9 @@ public enum ClaimActionEnum {
     SUBMITTED,
     EDITED,
     PICKED_UP,
-    RETURNED_TO_QUEUE
+    RETURNED_TO_QUEUE,
+    ASSESSED,
+    APPROVED,
+    REJECTED,
+    SETTLED
 }

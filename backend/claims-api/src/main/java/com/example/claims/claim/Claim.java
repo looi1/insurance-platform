@@ -82,6 +82,11 @@ public class Claim {
         changeStatus("drop", ClaimStatusEnum.UNDER_REVIEW, ClaimStatusEnum.SUBMITTED);
     }
 
+    /** Keeps the status, but allows an assessment only while the claim is under review. */
+    public void assess() {
+        requireStatus("assess", ClaimStatusEnum.UNDER_REVIEW);
+    }
+
     public void requestInformation() {
         changeStatus("request information for", ClaimStatusEnum.UNDER_REVIEW, ClaimStatusEnum.INFO_REQUESTED);
     }

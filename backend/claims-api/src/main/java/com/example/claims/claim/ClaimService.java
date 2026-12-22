@@ -7,6 +7,7 @@ import com.example.claims.claim.dto.EditClaimRequest;
 import com.example.claims.claim.dto.PolicyNumberResponse;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Consumer;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -71,19 +72,48 @@ public class ClaimService {
 
     @Transactional
     public Claim pickUp(UUID claimId, UUID officerId) {
-        Claim claim = findClaim(claimId);
-        claim.pickUp();
-        recordHistory(claim, ClaimActionEnum.PICKED_UP, officerId);
+        Claim claim = perform(claimId, Claim::pickUp, ClaimActionEnum.PICKED_UP, officerId);
         // Checks the version now, so the second of two officers gets a clear error before anything else is saved.
         claimRepository.flush();
         return claim;
     }
 
+    /** For staff. The caller decides who may see the claim. */
+    @Transactional(readOnly = true)
+    public Claim getClaim(UUID claimId) {
+        return findClaim(claimId);
+    }
+
     @Transactional
-    public void drop(UUID claimId, UUID officerId) {
+    public Claim drop(UUID claimId, UUID officerId) {
+        return perform(claimId, Claim::drop, ClaimActionEnum.RETURNED_TO_QUEUE, officerId);
+    }
+
+    @Transactional
+    public Claim assess(UUID claimId, UUID officerId) {
+        return perform(claimId, Claim::assess, ClaimActionEnum.ASSESSED, officerId);
+    }
+
+    @Transactional
+    public Claim approve(UUID claimId, UUID officerId) {
+        return perform(claimId, Claim::approve, ClaimActionEnum.APPROVED, officerId);
+    }
+
+    @Transactional
+    public Claim reject(UUID claimId, UUID officerId) {
+        return perform(claimId, Claim::reject, ClaimActionEnum.REJECTED, officerId);
+    }
+
+    @Transactional
+    public Claim settle(UUID claimId, UUID officerId) {
+        return perform(claimId, Claim::settle, ClaimActionEnum.SETTLED, officerId);
+    }
+
+    private Claim perform(UUID claimId, Consumer<Claim> change, ClaimActionEnum action, UUID officerId) {
         Claim claim = findClaim(claimId);
-        claim.drop();
-        recordHistory(claim, ClaimActionEnum.RETURNED_TO_QUEUE, officerId);
+        change.accept(claim);
+        recordHistory(claim, action, officerId);
+        return claim;
     }
 
     /** Runs in the caller's transaction, so a change is never saved without its history. */
