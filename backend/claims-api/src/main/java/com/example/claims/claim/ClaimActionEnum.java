@@ -4,5 +4,6 @@ package com.example.claims.claim;
 public enum ClaimActionEnum {
     SUBMITTED,
     EDITED,
-    PICKED_UP
+    PICKED_UP,
+    RETURNED_TO_QUEUE
 }

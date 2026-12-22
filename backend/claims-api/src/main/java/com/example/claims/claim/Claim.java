@@ -77,6 +77,11 @@ public class Claim {
         changeStatus("pick up", ClaimStatusEnum.SUBMITTED, ClaimStatusEnum.UNDER_REVIEW);
     }
 
+    /** Puts the claim back in the queue for another officer. */
+    public void drop() {
+        changeStatus("drop", ClaimStatusEnum.UNDER_REVIEW, ClaimStatusEnum.SUBMITTED);
+    }
+
     public void requestInformation() {
         changeStatus("request information for", ClaimStatusEnum.UNDER_REVIEW, ClaimStatusEnum.INFO_REQUESTED);
     }

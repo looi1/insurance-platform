@@ -145,6 +145,19 @@ class ClaimServiceTest {
         assertHistoryRecorded(ClaimActionEnum.PICKED_UP, officerId);
     }
 
+    @Test
+    void droppingReturnsTheClaimToTheQueueAndRecordsTheOfficer() {
+        UUID officerId = UUID.randomUUID();
+        Claim claim = new Claim("CLM-1001", CLAIMANT_ID, motorClaim().toDetails());
+        claim.pickUp();
+        when(claimRepository.findById(CLAIM_ID)).thenReturn(Optional.of(claim));
+
+        claimService.drop(CLAIM_ID, officerId);
+
+        assertThat(claim.getStatus()).isEqualTo(ClaimStatusEnum.SUBMITTED);
+        assertHistoryRecorded(ClaimActionEnum.RETURNED_TO_QUEUE, officerId);
+    }
+
     private void assertHistoryRecorded(ClaimActionEnum action, UUID performedBy) {
         var history = ArgumentCaptor.forClass(ClaimHistory.class);
         verify(claimHistoryRepository).save(history.capture());

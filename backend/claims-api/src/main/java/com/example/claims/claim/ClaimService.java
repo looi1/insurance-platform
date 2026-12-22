@@ -71,7 +71,7 @@ public class ClaimService {
 
     @Transactional
     public Claim pickUp(UUID claimId, UUID officerId) {
-        Claim claim = claimRepository.findById(claimId).orElseThrow(() -> new ClaimNotFoundException(claimId));
+        Claim claim = findClaim(claimId);
         claim.pickUp();
         recordHistory(claim, ClaimActionEnum.PICKED_UP, officerId);
         // Checks the version now, so the second of two officers gets a clear error before anything else is saved.
@@ -79,9 +79,20 @@ public class ClaimService {
         return claim;
     }
 
+    @Transactional
+    public void drop(UUID claimId, UUID officerId) {
+        Claim claim = findClaim(claimId);
+        claim.drop();
+        recordHistory(claim, ClaimActionEnum.RETURNED_TO_QUEUE, officerId);
+    }
+
     /** Runs in the caller's transaction, so a change is never saved without its history. */
     private void recordHistory(Claim claim, ClaimActionEnum action, UUID performedBy) {
         claimHistoryRepository.save(new ClaimHistory(claim.getId(), action, performedBy));
+    }
+
+    private Claim findClaim(UUID claimId) {
+        return claimRepository.findById(claimId).orElseThrow(() -> new ClaimNotFoundException(claimId));
     }
 
     private Claim findOwnClaim(UUID claimantId, UUID claimId) {

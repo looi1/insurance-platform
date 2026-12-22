@@ -20,6 +20,7 @@ class ClaimTest {
     /** Every action, with the only status it is allowed in and the status it leads to. */
     private enum Action {
         PICK_UP(Claim::pickUp, ClaimStatusEnum.SUBMITTED, ClaimStatusEnum.UNDER_REVIEW),
+        DROP(Claim::drop, ClaimStatusEnum.UNDER_REVIEW, ClaimStatusEnum.SUBMITTED),
         REQUEST_INFORMATION(Claim::requestInformation, ClaimStatusEnum.UNDER_REVIEW, ClaimStatusEnum.INFO_REQUESTED),
         PROVIDE_INFORMATION(Claim::provideInformation, ClaimStatusEnum.INFO_REQUESTED, ClaimStatusEnum.UNDER_REVIEW),
         APPROVE(Claim::approve, ClaimStatusEnum.UNDER_REVIEW, ClaimStatusEnum.APPROVED),
