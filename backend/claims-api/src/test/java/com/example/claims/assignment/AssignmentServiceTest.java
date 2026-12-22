@@ -51,6 +51,7 @@ class AssignmentServiceTest {
         verify(assignmentRepository).save(saved.capture());
         assertThat(saved.getValue().getClaimId()).isEqualTo(CLAIM_ID);
         assertThat(saved.getValue().getOfficerId()).isEqualTo(OFFICER_ID);
+        assertThat(saved.getValue().getLastUpdatedAt()).isEqualTo(saved.getValue().getAssignedAt());
         assertThat(response.claimNumber()).isEqualTo("CLM-1001");
         assertThat(response.status()).isEqualTo(ClaimStatusEnum.UNDER_REVIEW);
     }

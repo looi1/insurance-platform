@@ -23,6 +23,9 @@ public class Assignment {
 
     private Instant assignedAt;
 
+    /** When the officer last worked on the claim. */
+    private Instant lastUpdatedAt;
+
     /** Required by JPA. */
     protected Assignment() {
     }
@@ -31,6 +34,7 @@ public class Assignment {
         this.claimId = claimId;
         this.officerId = officerId;
         this.assignedAt = Instant.now();
+        this.lastUpdatedAt = assignedAt;
     }
 
     public UUID getClaimId() {
@@ -43,5 +47,9 @@ public class Assignment {
 
     public Instant getAssignedAt() {
         return assignedAt;
+    }
+
+    public Instant getLastUpdatedAt() {
+        return lastUpdatedAt;
     }
 }
