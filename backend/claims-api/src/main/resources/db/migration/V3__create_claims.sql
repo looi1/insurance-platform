@@ -8,8 +8,7 @@ CREATE TABLE claims.claims (
     type                 VARCHAR(20)    NOT NULL,
     status               VARCHAR(20)    NOT NULL,
     policy_number        VARCHAR(50)    NOT NULL,
-    market               VARCHAR(2)     NOT NULL,
-    currency             VARCHAR(3)     NOT NULL,
+    -- All amounts are in US dollars.
     estimated_amount     NUMERIC(15, 2) NOT NULL,
     incident_date        DATE           NOT NULL,
     incident_location    VARCHAR(255)   NOT NULL,

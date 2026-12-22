@@ -1,6 +1,5 @@
 package com.example.claims.claim;
 
-import com.example.claims.common.MarketEnum;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -35,11 +34,7 @@ public class Claim {
 
     private String policyNumber;
 
-    @Enumerated(EnumType.STRING)
-    private MarketEnum market;
-
-    private String currency;
-
+    /** In US dollars. */
     private BigDecimal estimatedAmount;
 
     private LocalDate incidentDate;
@@ -104,8 +99,6 @@ public class Claim {
     private void setDetails(ClaimDetails details) {
         this.type = details.type();
         this.policyNumber = details.policyNumber();
-        this.market = details.market();
-        this.currency = details.market().getCurrency();
         this.estimatedAmount = details.estimatedAmount();
         this.incidentDate = details.incidentDate();
         this.incidentLocation = details.incidentLocation();
@@ -136,14 +129,6 @@ public class Claim {
 
     public String getPolicyNumber() {
         return policyNumber;
-    }
-
-    public MarketEnum getMarket() {
-        return market;
-    }
-
-    public String getCurrency() {
-        return currency;
     }
 
     public BigDecimal getEstimatedAmount() {

@@ -3,7 +3,6 @@ package com.example.claims.claim;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.example.claims.common.MarketEnum;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Arrays;
@@ -39,11 +38,10 @@ class ClaimTest {
     }
 
     @Test
-    void newClaimIsSubmittedInTheCurrencyOfItsMarket() {
+    void newClaimIsSubmitted() {
         Claim claim = newClaim();
 
         assertThat(claim.getStatus()).isEqualTo(ClaimStatusEnum.SUBMITTED);
-        assertThat(claim.getCurrency()).isEqualTo("SGD");
         assertThat(claim.getSubmittedAt()).isNotNull();
     }
 
@@ -100,7 +98,6 @@ class ClaimTest {
         var details = new ClaimDetails(
                 ClaimTypeEnum.MOTOR,
                 "POL-123",
-                MarketEnum.SG,
                 new BigDecimal("2500.00"),
                 LocalDate.of(2026, 1, 15),
                 "Orchard Road",
