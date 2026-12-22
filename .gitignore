@@ -1,0 +1,19 @@
+# Java / Maven
+target/
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+
+# Local secrets and uploaded files
+.env
+uploads/
+
+# IDE / OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
