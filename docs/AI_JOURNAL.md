@@ -168,16 +168,28 @@ A running log of how I worked with AI (Claude Code) on this project.
   postcode (property). I changed this from the full address to only the postcode.
 - **Why:** masked sentitive informations
 
+### 25. Claimant ID: Challenged
+- **I asked:** Whether the claimant ID should be in the URL or stay in the token.
+- **AI explained:** It was already in the token. The URL only has the claim ID, and the backend
+  checks that the claim belongs to the person in the token.
+- **Result:** Kept it in the token.
+- **Why:** It is not secure to put it in the URL.
+
 ---
 
 ## Assignment
 
-### 25. Tracking progress: Overrode
+### 26. Tracking progress: Overrode
 - **AI suggested:** Storing only which officer picked up a claim and when.
 - **Result:** Added `last_updated_at`, which shows when the officer last worked on the claim.
 - **Why:** So we can check on the progress of each claim.
 
-### 26. Teams: Overrode
+### 27. Teams: Overrode
 - **AI suggested:** Treating all officers as one team.
 - **Result:** Each officer belongs to a team. The queue of new claims is still shared.
 - **Why:** So we can see each team's workload and performance later.
+
+### 28. Dropping a claim: Overrode
+- **AI suggested:** Leaving out any way to move a claim to another officer.
+- **Result:** An officer can drop a claim, which puts it back in the queue.
+- **Why:** So another officer can pick it up.
