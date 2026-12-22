@@ -7,7 +7,7 @@ Motor and property claims platform for claimants and claims staff.
 - **Messaging:** Apache Kafka
 - **Frontend:** Angular (`frontend`)
 
-See [docs/decisions.md](docs/decisions.md) for the architecture and the reasons behind it.
+See the [AI working journal](docs/AI_JOURNAL.md) for the design decisions and the reasons behind them.
 
 ## Prerequisites
 
