@@ -1,0 +1,4 @@
+# Development values only. Never use these outside your own machine.
+app:
+  jwt:
+    secret: local-development-secret-not-for-production
