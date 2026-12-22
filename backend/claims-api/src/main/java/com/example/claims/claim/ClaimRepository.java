@@ -1,0 +1,15 @@
+package com.example.claims.claim;
+
+import java.util.Optional;
+import java.util.UUID;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+
+public interface ClaimRepository extends JpaRepository<Claim, UUID> {
+
+    /** Finds a claim only if it belongs to this claimant. */
+    Optional<Claim> findByIdAndClaimantId(UUID id, UUID claimantId);
+
+    @Query(value = "SELECT nextval('claims.claim_number_seq')", nativeQuery = true)
+    long nextClaimNumber();
+}
