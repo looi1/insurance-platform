@@ -1,5 +1,6 @@
 package com.example.claims.common;
 
+import com.example.claims.assessment.AssessmentIncompleteException;
 import com.example.claims.assignment.NotAssignedException;
 import com.example.claims.claim.ClaimNotFoundException;
 import com.example.claims.claim.InvalidClaimStatusException;
@@ -45,6 +46,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(InvalidClaimStatusException.class)
     ProblemDetail handleInvalidClaimStatus(InvalidClaimStatusException exception) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, exception.getMessage());
+    }
+
+    @ExceptionHandler(AssessmentIncompleteException.class)
+    ProblemDetail handleAssessmentIncomplete(AssessmentIncompleteException exception) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, exception.getMessage());
     }
 
