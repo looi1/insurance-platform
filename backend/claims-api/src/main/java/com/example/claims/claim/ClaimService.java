@@ -2,6 +2,7 @@ package com.example.claims.claim;
 
 import com.example.claims.claim.dto.ClaimRequest;
 import com.example.claims.claim.dto.ClaimResponse;
+import com.example.claims.claim.dto.EditClaimRequest;
 import com.example.claims.claim.dto.PolicyNumberResponse;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -26,6 +27,14 @@ public class ClaimService {
     @Transactional(readOnly = true)
     public ClaimResponse getOwnClaim(UUID claimantId, UUID claimId) {
         return ClaimResponse.from(findOwnClaim(claimantId, claimId));
+    }
+
+    @Transactional
+    public ClaimResponse edit(UUID claimantId, UUID claimId, EditClaimRequest request) {
+        Claim claim = findOwnClaim(claimantId, claimId);
+        requireCorrectAnswer(claim, request.answer());
+        claim.edit(request.toDetails(claim));
+        return ClaimResponse.from(claim);
     }
 
     @Transactional(readOnly = true)

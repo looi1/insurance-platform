@@ -1,6 +1,7 @@
 package com.example.claims.common;
 
 import com.example.claims.claim.ClaimNotFoundException;
+import com.example.claims.claim.InvalidClaimStatusException;
 import com.example.claims.claim.WrongAnswerException;
 import java.util.Map;
 import java.util.TreeMap;
@@ -9,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -33,6 +35,18 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(WrongAnswerException.class)
     ProblemDetail handleWrongAnswer(WrongAnswerException exception) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, exception.getMessage());
+    }
+
+    @ExceptionHandler(InvalidClaimStatusException.class)
+    ProblemDetail handleInvalidClaimStatus(InvalidClaimStatusException exception) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, exception.getMessage());
+    }
+
+    /** Two people changed the same record at once, and this one was second. */
+    @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
+    ProblemDetail handleConcurrentChange() {
+        return ProblemDetail.forStatusAndDetail(
+                HttpStatus.CONFLICT, "Someone else has just changed this. Reload the page and try again.");
     }
 
     /** Adds which fields were invalid, so the frontend can show each message beside its field. */

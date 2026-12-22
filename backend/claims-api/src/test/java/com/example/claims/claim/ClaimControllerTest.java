@@ -8,6 +8,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -22,6 +23,7 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -105,6 +107,43 @@ class ClaimControllerTest {
                                 {"answer": "SGX9999Z"}"""))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.detail").value("The answer does not match our records"));
+    }
+
+    @Test
+    void returns409WhenEditingAfterPickup() throws Exception {
+        when(claimService.edit(eq(USER_ID), any(), any())).thenThrow(new InvalidClaimStatusException("Too late"));
+
+        edit("").andExpect(status().isConflict()).andExpect(jsonPath("$.detail").value("Too late"));
+    }
+
+    @Test
+    void returns409WhenSomeoneElseChangedTheClaimFirst() throws Exception {
+        when(claimService.edit(eq(USER_ID), any(), any()))
+                .thenThrow(new ObjectOptimisticLockingFailureException(Claim.class, USER_ID));
+
+        edit("").andExpect(status().isConflict());
+    }
+
+    @Test
+    void rejectsAMaskedValueWhenEditing() throws Exception {
+        edit("***123").andExpect(status().isBadRequest()).andExpect(jsonPath("$.errors.policyNumber").exists());
+
+        verifyNoInteractions(claimService);
+    }
+
+    private ResultActions edit(String policyNumber) throws Exception {
+        return mockMvc.perform(put("/api/claims/{id}", UUID.randomUUID())
+                .with(userWithRole("CLAIMANT"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {
+                          "answer": "SGX1234A",
+                          "estimatedAmount": 3000.00,
+                          "incidentDate": "2026-01-15",
+                          "incidentLocation": "Orchard Road",
+                          "description": "New description",
+                          "policyNumber": "%s"
+                        }""".formatted(policyNumber)));
     }
 
     private ResultActions submit(String role, String body) throws Exception {

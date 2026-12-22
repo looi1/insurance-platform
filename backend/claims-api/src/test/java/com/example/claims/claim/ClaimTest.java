@@ -67,6 +67,25 @@ class ClaimTest {
         assertThat(claim.getStatus()).isEqualTo(status);
     }
 
+    @Test
+    void submittedClaimCanBeEdited() {
+        Claim claim = newClaim();
+
+        claim.edit(detailsWithAmount("3000.00"));
+
+        assertThat(claim.getEstimatedAmount()).isEqualByComparingTo("3000.00");
+    }
+
+    @ParameterizedTest
+    @EnumSource(mode = EnumSource.Mode.EXCLUDE, names = "SUBMITTED")
+    void claimCannotBeEditedAfterPickup(ClaimStatusEnum status) {
+        Claim claim = claimWithStatus(status);
+
+        assertThatThrownBy(() -> claim.edit(detailsWithAmount("3000.00")))
+                .isInstanceOf(InvalidClaimStatusException.class);
+        assertThat(claim.getEstimatedAmount()).isEqualByComparingTo("2500.00");
+    }
+
     private static Stream<Arguments> actionsInTheWrongStatus() {
         return Arrays.stream(Action.values())
                 .flatMap(action -> Arrays.stream(ClaimStatusEnum.values())
@@ -95,15 +114,18 @@ class ClaimTest {
     }
 
     private static Claim newClaim() {
-        var details = new ClaimDetails(
+        return new Claim("CLM-1001", UUID.randomUUID(), detailsWithAmount("2500.00"));
+    }
+
+    private static ClaimDetails detailsWithAmount(String amount) {
+        return new ClaimDetails(
                 ClaimTypeEnum.MOTOR,
                 "POL-123",
-                new BigDecimal("2500.00"),
+                new BigDecimal(amount),
                 LocalDate.of(2026, 1, 15),
                 "Orchard Road",
                 "Rear-ended at a traffic light",
                 "SGX1234A",
                 null);
-        return new Claim("CLM-1001", UUID.randomUUID(), details);
     }
 }

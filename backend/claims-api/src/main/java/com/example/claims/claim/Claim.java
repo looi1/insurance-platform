@@ -65,6 +65,12 @@ public class Claim {
         setDetails(details);
     }
 
+    /** Allowed only before an officer picks the claim up. */
+    public void edit(ClaimDetails details) {
+        requireStatus("edit", ClaimStatusEnum.SUBMITTED);
+        setDetails(details);
+    }
+
     public void pickUp() {
         changeStatus("pick up", ClaimStatusEnum.SUBMITTED, ClaimStatusEnum.UNDER_REVIEW);
     }
@@ -100,11 +106,15 @@ public class Claim {
     }
 
     private void changeStatus(String action, ClaimStatusEnum required, ClaimStatusEnum next) {
+        requireStatus(action, required);
+        status = next;
+    }
+
+    private void requireStatus(String action, ClaimStatusEnum required) {
         if (status != required) {
             throw new InvalidClaimStatusException(
                     "Cannot %s claim %s while its status is %s".formatted(action, claimNumber, status));
         }
-        status = next;
     }
 
     private void setDetails(ClaimDetails details) {

@@ -9,6 +9,7 @@ import static org.mockito.Mockito.when;
 
 import com.example.claims.claim.dto.ClaimRequest;
 import com.example.claims.claim.dto.ClaimResponse;
+import com.example.claims.claim.dto.EditClaimRequest;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Optional;
@@ -88,9 +89,42 @@ class ClaimServiceTest {
                 .isInstanceOf(WrongAnswerException.class);
     }
 
-    private void givenOwnClaim(ClaimRequest request) {
+    @Test
+    void editChangesTheClaimAndKeepsEmptyFields() {
+        Claim claim = givenOwnClaim(motorClaim());
+
+        claimService.edit(CLAIMANT_ID, CLAIM_ID, editRequest("SGX1234A", "POL-999", ""));
+
+        assertThat(claim.getDescription()).isEqualTo("New description");
+        assertThat(claim.getPolicyNumber()).isEqualTo("POL-999");
+        assertThat(claim.getVehicleRegistration()).isEqualTo("SGX1234A");
+    }
+
+    @Test
+    void editChangesNothingWhenTheAnswerIsWrong() {
+        Claim claim = givenOwnClaim(motorClaim());
+
+        assertThatThrownBy(() -> claimService.edit(CLAIMANT_ID, CLAIM_ID, editRequest("SGX9999Z", "POL-999", "")))
+                .isInstanceOf(WrongAnswerException.class);
+        assertThat(claim.getPolicyNumber()).isEqualTo("POL-123");
+    }
+
+    private static EditClaimRequest editRequest(String answer, String policyNumber, String vehicleRegistration) {
+        return new EditClaimRequest(
+                answer,
+                new BigDecimal("3000.00"),
+                LocalDate.of(2026, 1, 16),
+                "Orchard Road",
+                "New description",
+                policyNumber,
+                vehicleRegistration,
+                null);
+    }
+
+    private Claim givenOwnClaim(ClaimRequest request) {
         Claim claim = new Claim("CLM-1001", CLAIMANT_ID, request.toDetails());
         when(claimRepository.findByIdAndClaimantId(CLAIM_ID, CLAIMANT_ID)).thenReturn(Optional.of(claim));
+        return claim;
     }
 
     private static ClaimRequest propertyClaim() {
