@@ -1,9 +1,12 @@
 package com.example.claims.common;
 
+import com.example.claims.assessment.ApprovedAmountChangedException;
+import com.example.claims.assessment.AssessmentIncompleteException;
 import com.example.claims.assignment.NotAssignedException;
 import com.example.claims.claim.ClaimNotFoundException;
 import com.example.claims.claim.InvalidClaimStatusException;
 import com.example.claims.claim.WrongAnswerException;
+import com.example.claims.question.QuestionNotFoundException;
 import java.util.Map;
 import java.util.TreeMap;
 import org.springframework.http.HttpHeaders;
@@ -33,6 +36,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, exception.getMessage());
     }
 
+    @ExceptionHandler(QuestionNotFoundException.class)
+    ProblemDetail handleQuestionNotFound(QuestionNotFoundException exception) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, exception.getMessage());
+    }
+
     @ExceptionHandler(WrongAnswerException.class)
     ProblemDetail handleWrongAnswer(WrongAnswerException exception) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, exception.getMessage());
@@ -45,6 +53,16 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(InvalidClaimStatusException.class)
     ProblemDetail handleInvalidClaimStatus(InvalidClaimStatusException exception) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, exception.getMessage());
+    }
+
+    @ExceptionHandler(AssessmentIncompleteException.class)
+    ProblemDetail handleAssessmentIncomplete(AssessmentIncompleteException exception) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, exception.getMessage());
+    }
+
+    @ExceptionHandler(ApprovedAmountChangedException.class)
+    ProblemDetail handleApprovedAmountChanged(ApprovedAmountChangedException exception) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, exception.getMessage());
     }
 

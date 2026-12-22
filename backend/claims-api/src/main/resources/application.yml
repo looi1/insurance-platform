@@ -22,5 +22,8 @@ app:
   jwt:
     secret: ${JWT_SECRET}
     expiry: 1h
+  approval:
+    # USD. An officer's approved amount above this also needs a manager.
+    manager-threshold: 100000
   kafka:
     claim-events-topic: claims.events

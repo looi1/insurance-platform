@@ -44,9 +44,26 @@ public class AssignmentService {
     /** The assignment is removed so another officer can take the claim. The history keeps who had it. */
     @Transactional
     public void drop(UUID officerId, UUID claimId) {
-        Assignment assignment = assignmentRepository.findByClaimIdAndOfficerId(claimId, officerId)
-                .orElseThrow(NotAssignedException::new);
+        Assignment assignment = requireAssigned(officerId, claimId);
         claimService.drop(claimId, officerId);
         assignmentRepository.delete(assignment);
+    }
+
+    @Transactional(readOnly = true)
+    public Assignment requireAssigned(UUID officerId, UUID claimId) {
+        return assignmentRepository.findByClaimIdAndOfficerId(claimId, officerId)
+                .orElseThrow(NotAssignedException::new);
+    }
+
+    /**
+     * Must be called first whenever the assigned officer works on a claim. It checks the version
+     * straight away, so the second of two actions at once stops before it changes anything.
+     */
+    @Transactional
+    public Assignment recordProgress(UUID officerId, UUID claimId) {
+        Assignment assignment = requireAssigned(officerId, claimId);
+        assignment.recordProgress();
+        assignmentRepository.flush();
+        return assignment;
     }
 }

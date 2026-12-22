@@ -85,4 +85,15 @@ class AssignmentServiceTest {
                 .isInstanceOf(NotAssignedException.class);
         verifyNoInteractions(claimService);
     }
+
+    @Test
+    void recordingProgressMovesTheLastUpdateForwardAndChecksTheVersion() {
+        var assignment = new Assignment(CLAIM_ID, OFFICER_ID);
+        when(assignmentRepository.findByClaimIdAndOfficerId(CLAIM_ID, OFFICER_ID)).thenReturn(Optional.of(assignment));
+
+        assignmentService.recordProgress(OFFICER_ID, CLAIM_ID);
+
+        assertThat(assignment.getLastUpdatedAt()).isAfterOrEqualTo(assignment.getAssignedAt());
+        verify(assignmentRepository).flush();
+    }
 }

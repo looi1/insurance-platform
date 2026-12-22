@@ -27,7 +27,8 @@ public record ClaimResponse(
         String vehicleRegistration,
         String propertyAddress,
         String propertyPostcode,
-        Instant submittedAt) {
+        Instant submittedAt,
+        boolean editable) {
 
     public static ClaimResponse from(Claim claim) {
         return new ClaimResponse(
@@ -43,6 +44,7 @@ public record ClaimResponse(
                 MaskingUtil.hide(claim.getVehicleRegistration()),
                 MaskingUtil.hide(claim.getPropertyAddress()),
                 MaskingUtil.hide(claim.getPropertyPostcode()),
-                claim.getSubmittedAt());
+                claim.getSubmittedAt(),
+                claim.isEditable());
     }
 }
