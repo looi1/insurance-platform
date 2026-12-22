@@ -64,6 +64,15 @@ export interface Dashboard {
   officers: OfficerSummary[];
 }
 
+/** Counts for the officer's page. "My" counts are the logged-in officer's own. */
+export interface Metrics {
+  openTasks: number;
+  pendingTasks: number;
+  myPendingTasks: number;
+  completedTasks: number;
+  myCompletedTasks: number;
+}
+
 export const STAFF_STATUS_LABELS: Record<ClaimStatus, string> = {
   SUBMITTED: 'Waiting for pickup',
   UNDER_REVIEW: 'Under review',
@@ -93,6 +102,10 @@ export class StaffService {
 
   getDashboard(): Observable<Dashboard> {
     return this.http.get<Dashboard>('/api/staff/dashboard');
+  }
+
+  getMetrics(): Observable<Metrics> {
+    return this.http.get<Metrics>('/api/staff/metrics');
   }
 
   getClaim(id: string): Observable<StaffClaim> {
