@@ -1,35 +1,62 @@
 # Architecture decisions
 
-## Overview
+## How it fits together
 
-`claims-api` is a modular monolith organised by feature. It handles every user
-action over REST. A small `claims-worker` (added with the Kafka feature) consumes
-events and does follow-up work: notifications and staff dashboard figures.
+```
+Angular  ──REST──►  claims-api  ──►  PostgreSQL
+                         │                ▲
+                         └──► Kafka ──► claims-worker
+```
 
-## Decisions
+- **claims-api** handles everything a user does and replies immediately.
+- **claims-worker** does follow-up work, such as notifications and staff dashboard figures.
 
-| Decision | Reason | Trade-off |
-|---|---|---|
-| Spring Boot | Existing experience, so the code can be defended | None significant |
-| Modular monolith | One team, strong transactions, clear places to split later | Features are deployed together |
-| Separate worker | Slow follow-up work never blocks a claim | One more process to run |
-| REST for commands and queries | The user needs an immediate, definite answer | - |
-| Kafka for side effects | Notifications and staff totals can happen moments later | Staff totals can be seconds behind |
-| Transactional outbox | No event is lost between PostgreSQL and Kafka | Events can arrive twice, so the consumer must skip repeats |
-| Only `claim` changes claim status | Lifecycle rules stay in one place | Other features must go through `ClaimService` |
-| Claimant dashboard reads live tables | A new claim must appear immediately | - |
-| One database, two schemas | Simple to run; ownership is still visible | API and worker share a database |
-| Spring Security resource server for JWT | Less custom security code; easier move to single sign-on | - |
-| Polling for screen updates | Simple and fast enough at this scale | Updates are not instant |
+`claims-worker` is planned and will be added with the Kafka feature.
+
+## Structure
+
+- **Modular monolith, not microservices.** There is one team, and claims need reliable
+  transactions. Each feature has its own package, so it can be split out later.
+- **A separate worker.** Slow follow-up work never holds up a claim.
+- **Only the `claim` feature changes a claim's status.** The rules stay in one place.
+
+## Communication
+
+- **REST for user actions.** The user needs a clear answer straight away.
+- **Kafka for follow-up work.** It can happen a few seconds later.
+- **Outbox table.** Events are saved with the claim, so none are lost if Kafka is down.
+- **Polling for screen updates.** Simple, and fast enough for now.
+
+## Data
+
+- **PostgreSQL with two schemas.** `claims` belongs to the API and `reporting` to the worker.
+- **Claimants see live data.** A new claim must appear immediately. Staff totals can be
+  a few seconds behind.
+- **The database checks important rules too.** Bad data is rejected even if the code has a bug.
+
+## Login and security
+
+- **JWT, with no server sessions.** The frontend sends the token with every request.
+- **The token holds only the user ID and role, and lasts one hour.** Anyone holding a token
+  can read it. The downside is that a role change takes effect only at the next login.
+- **Login returns `staff`, not the role.** Role logic stays in the backend.
+- **Wrong password and unknown email give the same error.** Nobody can find out which
+  emails are registered.
 
 ## Assumptions
 
 - A team is a market.
 - Managers can view all claims but do not decide them.
 - Claimants can edit a claim only before an officer picks it up.
+- Accounts already exist, so there is no registration page.
 
-## Left out
+## Left out for now
 
-- Policy lookup: `policyNumber` is text and the officer confirms coverage.
-- Withdraw, reassign, and marking notifications as read.
-- Real payments, real email, fraud checks and single sign-on.
+- Policy lookup
+- Withdrawing or reassigning a claim, and marking notifications as read
+- Real payments, real email, fraud checks and single sign-on
+
+## With more time
+
+- Keep the token in an `HttpOnly` cookie, so scripts on the page cannot read it.
+- Push updates to the screen instead of polling.

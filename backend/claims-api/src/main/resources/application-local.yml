@@ -4,6 +4,9 @@ spring:
     url: jdbc:postgresql://localhost:15432/claims
     username: claims
     password: claims
+  flyway:
+    # Also loads the demo accounts, which other environments must not have.
+    locations: classpath:db/migration,classpath:db/seed
   kafka:
     bootstrap-servers: localhost:9092
 
