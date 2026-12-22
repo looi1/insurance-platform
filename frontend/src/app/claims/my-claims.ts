@@ -1,11 +1,13 @@
 import { CurrencyPipe, DatePipe, TitleCasePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
-import { NotificationBell } from '../notifications/notification-bell';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
+import { NotificationService } from '../notifications/notification.service';
 import { Claim, ClaimService, STATUS_LABELS } from './claim.service';
 
 @Component({
   selector: 'app-my-claims',
-  imports: [CurrencyPipe, DatePipe, TitleCasePipe, NotificationBell],
+  imports: [CurrencyPipe, DatePipe, TitleCasePipe, RouterLink],
   templateUrl: './my-claims.html',
 })
 export class MyClaims {
@@ -18,9 +20,12 @@ export class MyClaims {
 
   constructor() {
     this.load();
+    inject(NotificationService)
+      .updates.pipe(takeUntilDestroyed())
+      .subscribe(() => this.load());
   }
 
-  protected load(): void {
+  private load(): void {
     this.claimService.getMyClaims().subscribe({
       next: (claims) => {
         this.claims.set(claims);

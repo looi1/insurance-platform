@@ -1,6 +1,6 @@
 <div class="page-title">
   <h1>My claims</h1>
-  <app-notification-bell (updated)="load()" />
+  <a class="button" routerLink="/claims/new">New claim</a>
 </div>
 
 @if (error()) {
@@ -23,7 +23,9 @@
         <tbody>
           @for (claim of list; track claim.id) {
             <tr>
-              <td>{{ claim.claimNumber }}</td>
+              <td>
+                <a [routerLink]="['/claims', claim.id]">{{ claim.claimNumber }}</a>
+              </td>
               <td>{{ claim.type | titlecase }}</td>
               <td>
                 <span class="status" [attr.data-status]="claim.status">

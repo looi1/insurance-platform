@@ -7,6 +7,7 @@ export interface Session {
   expiresAt: string;
   fullName: string;
   staff: boolean;
+  manager: boolean;
 }
 
 const STORAGE_KEY = 'session';

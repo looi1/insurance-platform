@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
-import { EMPTY, Observable, catchError, exhaustMap, tap, timer } from 'rxjs';
+import { EMPTY, Observable, Subject, catchError, exhaustMap, tap, timer } from 'rxjs';
 
 export interface ClaimNotification {
   id: string;
@@ -15,6 +15,9 @@ const POLL_INTERVAL_MS = 5000;
 @Injectable({ providedIn: 'root' })
 export class NotificationService {
   private readonly http = inject(HttpClient);
+
+  /** Emits when a new update arrives, so the open page can reload its claims. */
+  readonly updates = new Subject<void>();
 
   /** Asks for updates every few seconds. A failed request is skipped, and the next one tries again. */
   poll(): Observable<ClaimNotification[]> {

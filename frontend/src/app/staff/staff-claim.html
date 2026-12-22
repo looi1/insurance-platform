@@ -1,0 +1,148 @@
+<a routerLink="/staff">Back to claims</a>
+
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+}
+<p role="status">{{ message() }}</p>
+
+@if (claim(); as claim) {
+  <h1>
+    {{ claim.claimNumber }}
+    <span class="status" [attr.data-status]="claim.status">{{ statusLabels[claim.status] }}</span>
+  </h1>
+
+  <section class="card">
+    <h2>Details</h2>
+    <dl>
+      <dt>Type</dt>
+      <dd>{{ claim.type | titlecase }}</dd>
+      <dt>Policy number</dt>
+      <dd>{{ claim.policyNumber }}</dd>
+      @if (claim.type === 'MOTOR') {
+        <dt>Vehicle registration</dt>
+        <dd>{{ claim.vehicleRegistration }}</dd>
+      } @else {
+        <dt>Property</dt>
+        <dd>{{ claim.propertyAddress }}, {{ claim.propertyPostcode }}</dd>
+      }
+      <dt>Estimated amount</dt>
+      <dd>{{ claim.estimatedAmount | currency: 'USD' }}</dd>
+      <dt>Incident</dt>
+      <dd>{{ claim.incidentDate | date: 'd MMM y' }}, {{ claim.incidentLocation }}</dd>
+      <dt>What happened</dt>
+      <dd>{{ claim.description }}</dd>
+      @for (question of questions(); track question.id) {
+        <dt>{{ question.question }}</dt>
+        <dd>{{ question.answer ?? 'Not answered yet' }}</dd>
+      }
+      @if (claim.assessment; as assessment) {
+        <dt>Assessment</dt>
+        <dd>
+          {{ assessment.coverageConfirmed ? 'Covered' : 'Coverage not confirmed' }}, reserve
+          {{ assessment.reserveAmount | currency: 'USD' }}
+        </dd>
+        @if (assessment.notes) {
+          <dt>Notes</dt>
+          <dd>{{ assessment.notes }}</dd>
+        }
+        @if (assessment.approvedAmount) {
+          <dt>Approved amount</dt>
+          <dd>{{ assessment.approvedAmount | currency: 'USD' }}</dd>
+        }
+        @if (assessment.decisionReason) {
+          <dt>Decision reason</dt>
+          <dd>{{ assessment.decisionReason }}</dd>
+        }
+        @if (assessment.sendBackReason) {
+          <dt>Sent back by manager</dt>
+          <dd>{{ assessment.sendBackReason }}</dd>
+        }
+        @if (assessment.declineReason) {
+          <dt>Declined by claimant</dt>
+          <dd>{{ assessment.declineReason }}</dd>
+        }
+      }
+    </dl>
+  </section>
+
+  @if (!manager && claim.status === 'UNDER_REVIEW') {
+    <form class="card" [formGroup]="assessment" (ngSubmit)="saveAssessment()" ngNativeValidate>
+      <h2>1. Assess</h2>
+      <label class="checkbox">
+        <input id="coverage" type="checkbox" formControlName="coverageConfirmed" />
+        The policy covers this claim
+      </label>
+      <label for="reserve">Reserve: expected cost (USD)</label>
+      <input
+        id="reserve"
+        type="number"
+        formControlName="reserveAmount"
+        required
+        min="0"
+        step="0.01"
+      />
+      <label for="notes">Notes (staff only)</label>
+      <textarea id="notes" formControlName="notes" maxlength="2000"></textarea>
+      <button type="submit" [disabled]="busy()">Save assessment</button>
+    </form>
+
+    <form class="card" (ngSubmit)="ask()" ngNativeValidate>
+      <h2>Need more information?</h2>
+      <label for="question">Question for the claimant</label>
+      <textarea id="question" [formControl]="question" required maxlength="1000"></textarea>
+      <button type="submit" class="secondary" [disabled]="busy()">Send question</button>
+    </form>
+
+    <section class="card">
+      <h2>2. Decide</h2>
+      <form [formGroup]="approval" (ngSubmit)="approve()" ngNativeValidate>
+        <label for="amount">Approved amount (USD)</label>
+        <input id="amount" type="number" formControlName="amount" required min="0.01" step="0.01" />
+        <label for="approveReason">Message to the claimant (optional)</label>
+        <textarea id="approveReason" formControlName="reason" maxlength="1000"></textarea>
+        <button type="submit" [disabled]="busy()">Approve</button>
+      </form>
+      <form class="divided" (ngSubmit)="reject()" ngNativeValidate>
+        <label for="rejectReason">Reason for rejecting (the claimant sees this)</label>
+        <textarea
+          id="rejectReason"
+          [formControl]="rejectReason"
+          required
+          maxlength="1000"
+        ></textarea>
+        <button type="submit" class="danger" [disabled]="busy()">Reject</button>
+      </form>
+    </section>
+
+    <button type="button" class="secondary" [disabled]="busy()" (click)="drop()">
+      Return to queue
+    </button>
+  }
+
+  @if (!manager && claim.status === 'ACCEPTED') {
+    <button type="button" [disabled]="busy()" (click)="settle()">Settle claim</button>
+  }
+
+  @if (manager && claim.status === 'PENDING_APPROVAL' && claim.assessment?.approvedAmount) {
+    <section class="card">
+      <h2>Your approval</h2>
+      <button
+        type="button"
+        [disabled]="busy()"
+        (click)="approveAsManager(claim.assessment!.approvedAmount!)"
+      >
+        Approve {{ claim.assessment!.approvedAmount | currency: 'USD' }}
+      </button>
+      <form class="divided" (ngSubmit)="sendBack()" ngNativeValidate>
+        <label for="sendBackReason">Reason for sending it back to the officer</label>
+        <textarea
+          id="sendBackReason"
+          [formControl]="sendBackReason"
+          required
+          maxlength="1000"
+        ></textarea>
+        <button type="submit" class="secondary" [disabled]="busy()">Send back</button>
+      </form>
+    </section>
+  }
+}

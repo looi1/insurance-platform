@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject, output, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ClaimNotification, NotificationService } from './notification.service';
 
@@ -16,9 +16,6 @@ export class NotificationBell {
   private readonly service = inject(NotificationService);
   private toastTimer?: ReturnType<typeof setTimeout>;
   private loaded = false;
-
-  /** Lets the page reload its claims, because their status has changed. */
-  readonly updated = output<void>();
 
   protected readonly notifications = signal<ClaimNotification[]>([]);
   protected readonly unread = computed(() => this.notifications().filter((n) => !n.read).length);
@@ -53,7 +50,7 @@ export class NotificationBell {
     // Updates that were already there when the page opened are only counted, not announced.
     if (this.loaded && isNew) {
       this.showToast(latest[0].message);
-      this.updated.emit();
+      this.service.updates.next();
     }
     this.loaded = true;
   }

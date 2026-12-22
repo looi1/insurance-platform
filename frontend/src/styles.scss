@@ -27,7 +27,17 @@ h1 {
   margin: 0 0 1rem;
 }
 
-button {
+h2 {
+  font-size: 1.15rem;
+  margin: 0 0 0.75rem;
+}
+
+a {
+  color: var(--primary);
+}
+
+button,
+.button {
   background: var(--primary);
   border: 1px solid transparent;
   border-radius: 6px;
@@ -36,6 +46,12 @@ button {
   font: inherit;
   font-weight: 600;
   padding: 0.5rem 1rem;
+
+  text-decoration: none;
+
+  &.danger {
+    background: var(--danger);
+  }
 
   &.secondary {
     background: var(--surface);
@@ -55,7 +71,10 @@ label {
   margin-bottom: 0.25rem;
 }
 
-input {
+input,
+select,
+textarea {
+  background: var(--surface);
   border: 1px solid #8595a5;
   border-radius: 6px;
   font: inherit;
@@ -69,7 +88,36 @@ input {
   outline-offset: 2px;
 }
 
+.checkbox input {
+  margin: 0 0.4rem 1rem 0;
+  width: auto;
+}
+
+.divided {
+  border-top: 1px solid var(--border);
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+}
+
+dl {
+  display: grid;
+  gap: 0.5rem 1.5rem;
+  grid-template-columns: minmax(8rem, 1fr) 3fr;
+  margin: 0;
+}
+
+dt {
+  color: var(--muted);
+}
+
+dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
 .card {
+  margin-bottom: 1.5rem;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -122,6 +170,7 @@ tbody tr {
   }
 
   &[data-status='APPROVED'],
+  &[data-status='ACCEPTED'],
   &[data-status='SETTLED'] {
     background: #e6f4ea;
     color: var(--success);
