@@ -40,7 +40,7 @@ class AuthControllerTest {
     @Test
     void returnsTokenAndStaffFlagWithoutTheRole() throws Exception {
         when(authService.login(new LoginRequest("officer@example.com", "password")))
-                .thenReturn(new LoginResponse("signed-token", Instant.parse("2026-01-01T10:00:00Z"), "Mei Tan", true));
+                .thenReturn(new LoginResponse("signed-token", Instant.parse("2026-01-01T10:00:00Z"), "Mei Tan", true, false));
 
         login("""
                 {"email": "officer@example.com", "password": "password"}""")
