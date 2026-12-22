@@ -207,3 +207,30 @@ A running log of how I worked with AI (Claude Code) on this project.
 - **AI suggested:** Letting the officer approve any amount alone.
 - **Result:** If the officer's approved amount is above 100k, a manager must approve it too.
 - **Why:** The claimant fills in an amount, but the officer determines it from the evidence.
+
+### 31. Editing after review has started: Overrode
+- **AI suggested:** Letting the claimant edit again if an officer drops the claim.
+- **Result:** The claimant can edit only before the first pickup, even if the claim goes back to the queue.
+- **Why:** because if first staff drop the claim, the second staff who pick up the claim should be able to carry on from where the first staff drop 
+
+### 32. Kafka for claim updates: Accepted
+- **AI suggested:** Publishing an event to Kafka when a claim changes, and saving a notification for the claimant.
+- **Result:** The claimant sees a message and the new status on their page without reloading. The officer's own action still uses REST.
+- **Why:** The platform needs to notify claimants about updates, and since notifying claimant does not required real time update, kafka is a better option because the system is able to communicate asynchronously without depending directly on each other
+
+## Screens
+
+### 33. Accepting the outcome: Overrode
+- **AI suggested:** Letting the officer settle a claim as soon as it is approved.
+- **Result:** The claimant must accept the approved amount first. If they decline it, the claim goes back to the officer with their reason.
+- **Why:**
+
+### 34. Simple frontend: Accepted
+- **AI suggested:** Building only the main screens for claimants, officers and managers.
+- **Result:** Each page shows only what that person needs for the next step.
+- **Why:** To keep the frontend simple and show only the necessary information.
+
+### 35. Reduced scope: Accepted
+- **AI suggested:** Leaving out the separate worker, the outbox table and file uploads, because of the time limit.
+- **Result:** The Kafka consumer runs inside the API. If Kafka is down, the claim is saved but the notification is lost.
+- **Why:** Time was limited, and the brief needs a working frontend and Kafka more than these. I would add the outbox first with more time.
