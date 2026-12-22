@@ -193,3 +193,17 @@ A running log of how I worked with AI (Claude Code) on this project.
 - **AI suggested:** Leaving out any way to move a claim to another officer.
 - **Result:** An officer can drop a claim, which puts it back in the queue.
 - **Why:** So another officer can pick it up.
+
+---
+
+## Assessment
+
+### 29. Assessment of a dropped claim: Accepted
+- **AI suggested:** Keeping the assessment when an officer drops a claim.
+- **Result:** The assessment stays with the claim. The next officer sees it, and must save it again before deciding.
+- **Why:** So the next officer can continue.
+
+### 30. Manager approval: Overrode
+- **AI suggested:** Letting the officer approve any amount alone.
+- **Result:** If the officer's approved amount is above 100k, a manager must approve it too.
+- **Why:** The claimant fills in an amount, but the officer determines it from the evidence.
