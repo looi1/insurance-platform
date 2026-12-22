@@ -1,4 +1,4 @@
-# Local development only. The API and worker run on the host.
+# Local development only. The API and frontend run on the host.
 services:
   postgres:
     image: postgres:17-alpine
