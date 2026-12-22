@@ -2,6 +2,9 @@
   <strong>Claims Platform</strong>
   @if (session(); as user) {
     <div class="user">
+      @if (!user.staff) {
+        <app-notification-bell />
+      }
       <span>{{ user.fullName }}</span>
       <button type="button" class="secondary" (click)="logout()">Log out</button>
     </div>

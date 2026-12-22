@@ -1,0 +1,48 @@
+<a routerLink="/claims">Back to my claims</a>
+<h1>New claim</h1>
+
+<form class="card" [formGroup]="form" (ngSubmit)="submit()" ngNativeValidate>
+  <label for="type">Type</label>
+  <select id="type" formControlName="type">
+    <option value="MOTOR">Motor</option>
+    <option value="PROPERTY">Property</option>
+  </select>
+
+  <label for="policyNumber">Policy number</label>
+  <input id="policyNumber" formControlName="policyNumber" required maxlength="50" />
+
+  @if (form.value.type === 'MOTOR') {
+    <label for="vehicleRegistration">Vehicle registration</label>
+    <input id="vehicleRegistration" formControlName="vehicleRegistration" required maxlength="20" />
+  } @else {
+    <label for="propertyAddress">Property address</label>
+    <input id="propertyAddress" formControlName="propertyAddress" required maxlength="255" />
+
+    <label for="propertyPostcode">Property postcode</label>
+    <input id="propertyPostcode" formControlName="propertyPostcode" required maxlength="10" />
+  }
+
+  <label for="incidentDate">Date of incident</label>
+  <input id="incidentDate" type="date" formControlName="incidentDate" required />
+
+  <label for="incidentLocation">Where it happened</label>
+  <input id="incidentLocation" formControlName="incidentLocation" required maxlength="255" />
+
+  <label for="description">What happened</label>
+  <textarea id="description" formControlName="description" required maxlength="2000"></textarea>
+
+  <label for="estimatedAmount">Estimated amount (USD)</label>
+  <input
+    id="estimatedAmount"
+    type="number"
+    formControlName="estimatedAmount"
+    required
+    min="0.01"
+    step="0.01"
+  />
+
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+  <button type="submit" [disabled]="busy()">Submit claim</button>
+</form>

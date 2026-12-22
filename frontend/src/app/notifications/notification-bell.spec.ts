@@ -14,17 +14,18 @@ describe('NotificationBell', () => {
 
   beforeEach(() => {
     updates = new Subject();
+    const reload = new Subject<void>();
     reloads = 0;
     TestBed.configureTestingModule({
       providers: [
         {
           provide: NotificationService,
-          useValue: { poll: () => updates, markRead: () => of(undefined) },
+          useValue: { poll: () => updates, updates: reload, markRead: () => of(undefined) },
         },
       ],
     });
     fixture = TestBed.createComponent(NotificationBell);
-    fixture.componentInstance.updated.subscribe(() => reloads++);
+    reload.subscribe(() => reloads++);
     element = fixture.nativeElement;
   });
 

@@ -1,0 +1,32 @@
+<p>
+  Waiting for pickup: <strong>{{ dashboard().queue.claims }}</strong> ({{
+    dashboard().queue.exposure | currency: 'USD'
+  }}). Being handled: <strong>{{ openClaims() }}</strong> ({{ exposure() | currency: 'USD' }}).
+</p>
+
+<div class="card table-card">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Team</th>
+        <th scope="col">Officer</th>
+        <th scope="col">Open claims</th>
+        <th scope="col">Exposure</th>
+        <th scope="col">Closed claims</th>
+        <th scope="col">Average days to decide</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of dashboard().officers; track $index) {
+        <tr>
+          <td>{{ row.team }}</td>
+          <td>{{ row.officer }}</td>
+          <td>{{ row.openClaims }}</td>
+          <td>{{ row.exposure | currency: 'USD' }}</td>
+          <td>{{ row.closedClaims }}</td>
+          <td>{{ row.averageDaysToDecide ?? '–' }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

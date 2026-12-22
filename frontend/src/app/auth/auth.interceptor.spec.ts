@@ -11,7 +11,13 @@ describe('authInterceptor', () => {
   beforeEach(() => {
     sessionStorage.setItem(
       'session',
-      JSON.stringify({ token: 'abc', expiresAt: '', fullName: 'Alice', staff: false }),
+      JSON.stringify({
+        token: 'abc',
+        expiresAt: '',
+        fullName: 'Alice',
+        staff: false,
+        manager: false,
+      }),
     );
     TestBed.configureTestingModule({
       providers: [
