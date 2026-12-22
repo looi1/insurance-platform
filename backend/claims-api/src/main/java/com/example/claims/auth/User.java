@@ -26,8 +26,8 @@ public class User {
     @Enumerated(EnumType.STRING)
     private RoleEnum role;
 
-    /** Two-letter country code. Always set for officers, and optional for everyone else. */
-    private String market;
+    /** Always set for officers, and empty for everyone else. */
+    private UUID teamId;
 
     /** Required by JPA. */
     protected User() {
@@ -53,7 +53,7 @@ public class User {
         return role;
     }
 
-    public String getMarket() {
-        return market;
+    public UUID getTeamId() {
+        return teamId;
     }
 }
