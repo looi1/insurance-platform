@@ -8,6 +8,7 @@ import com.example.claims.claim.dto.PolicyNumberResponse;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -20,10 +21,15 @@ public class ClaimService {
 
     private final ClaimRepository claimRepository;
     private final ClaimHistoryRepository claimHistoryRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
-    public ClaimService(ClaimRepository claimRepository, ClaimHistoryRepository claimHistoryRepository) {
+    public ClaimService(
+            ClaimRepository claimRepository,
+            ClaimHistoryRepository claimHistoryRepository,
+            ApplicationEventPublisher eventPublisher) {
         this.claimRepository = claimRepository;
         this.claimHistoryRepository = claimHistoryRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional
@@ -32,6 +38,14 @@ public class ClaimService {
         Claim claim = claimRepository.save(new Claim(claimNumber, claimantId, request.toDetails()));
         recordHistory(claim, ClaimActionEnum.SUBMITTED, claimantId);
         return ClaimResponse.from(claim);
+    }
+
+    /** Newest first. */
+    @Transactional(readOnly = true)
+    public List<ClaimResponse> getOwnClaims(UUID claimantId) {
+        return claimRepository.findByClaimantIdOrderBySubmittedAtDesc(claimantId).stream()
+                .map(ClaimResponse::from)
+                .toList();
     }
 
     @Transactional(readOnly = true)
@@ -148,6 +162,8 @@ public class ClaimService {
     /** Runs in the caller's transaction, so a change is never saved without its history. */
     private void recordHistory(Claim claim, ClaimActionEnum action, UUID performedBy) {
         claimHistoryRepository.save(new ClaimHistory(claim.getId(), action, performedBy));
+        // Reaches Kafka only after the transaction commits. See ClaimEventPublisher.
+        eventPublisher.publishEvent(ClaimEvent.of(claim, action));
     }
 
     private Claim findClaim(UUID claimId) {

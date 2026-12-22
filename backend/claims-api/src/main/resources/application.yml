@@ -14,6 +14,21 @@ spring:
     default-schema: public
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
+    producer:
+      value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
+      properties:
+        spring.json.add.type.headers: false
+        # Requests wait at most 2 seconds if Kafka is down. The default is a minute.
+        max.block.ms: 2000
+    consumer:
+      group-id: claim-notifications
+      auto-offset-reset: earliest
+      # Logs and skips a message it cannot read, instead of retrying it forever.
+      value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      properties:
+        spring.deserializer.value.delegate.class: org.springframework.kafka.support.serializer.JacksonJsonDeserializer
+        spring.json.use.type.headers: false
+        spring.json.value.default.type: com.example.claims.claim.ClaimEvent
 
 server:
   port: 8081

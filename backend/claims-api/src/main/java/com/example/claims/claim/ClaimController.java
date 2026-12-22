@@ -40,6 +40,11 @@ public class ClaimController {
         return claimService.submit(claimantId(jwt), request);
     }
 
+    @GetMapping
+    public List<ClaimResponse> getOwnClaims(@AuthenticationPrincipal Jwt jwt) {
+        return claimService.getOwnClaims(claimantId(jwt));
+    }
+
     @GetMapping("/{id}")
     public ClaimResponse getOwnClaim(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
         return claimService.getOwnClaim(claimantId(jwt), id);
