@@ -1,0 +1,176 @@
+package com.example.claims.claim;
+
+import com.example.claims.common.MarketEnum;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.persistence.Version;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.UUID;
+
+/** Has no status setter: the status changes only through actions, which check the current status first. */
+@Entity
+@Table(name = "claims", schema = "claims")
+public class Claim {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
+
+    private String claimNumber;
+
+    private UUID claimantId;
+
+    @Enumerated(EnumType.STRING)
+    private ClaimTypeEnum type;
+
+    @Enumerated(EnumType.STRING)
+    private ClaimStatusEnum status;
+
+    private String policyNumber;
+
+    @Enumerated(EnumType.STRING)
+    private MarketEnum market;
+
+    private String currency;
+
+    private BigDecimal estimatedAmount;
+
+    private LocalDate incidentDate;
+
+    private String incidentLocation;
+
+    private String description;
+
+    private String vehicleRegistration;
+
+    private String propertyAddress;
+
+    private Instant submittedAt;
+
+    @Version
+    private long version;
+
+    /** Required by JPA. */
+    protected Claim() {
+    }
+
+    public Claim(String claimNumber, UUID claimantId, ClaimDetails details) {
+        this.claimNumber = claimNumber;
+        this.claimantId = claimantId;
+        this.status = ClaimStatusEnum.SUBMITTED;
+        this.submittedAt = Instant.now();
+        setDetails(details);
+    }
+
+    public void pickUp() {
+        changeStatus("pick up", ClaimStatusEnum.SUBMITTED, ClaimStatusEnum.UNDER_REVIEW);
+    }
+
+    public void requestInformation() {
+        changeStatus("request information for", ClaimStatusEnum.UNDER_REVIEW, ClaimStatusEnum.INFO_REQUESTED);
+    }
+
+    public void provideInformation() {
+        changeStatus("provide information for", ClaimStatusEnum.INFO_REQUESTED, ClaimStatusEnum.UNDER_REVIEW);
+    }
+
+    public void approve() {
+        changeStatus("approve", ClaimStatusEnum.UNDER_REVIEW, ClaimStatusEnum.APPROVED);
+    }
+
+    public void reject() {
+        changeStatus("reject", ClaimStatusEnum.UNDER_REVIEW, ClaimStatusEnum.REJECTED);
+    }
+
+    public void settle() {
+        changeStatus("settle", ClaimStatusEnum.APPROVED, ClaimStatusEnum.SETTLED);
+    }
+
+    private void changeStatus(String action, ClaimStatusEnum required, ClaimStatusEnum next) {
+        if (status != required) {
+            throw new InvalidClaimStatusException(
+                    "Cannot %s claim %s while its status is %s".formatted(action, claimNumber, status));
+        }
+        status = next;
+    }
+
+    private void setDetails(ClaimDetails details) {
+        this.type = details.type();
+        this.policyNumber = details.policyNumber();
+        this.market = details.market();
+        this.currency = details.market().getCurrency();
+        this.estimatedAmount = details.estimatedAmount();
+        this.incidentDate = details.incidentDate();
+        this.incidentLocation = details.incidentLocation();
+        this.description = details.description();
+        this.vehicleRegistration = details.vehicleRegistration();
+        this.propertyAddress = details.propertyAddress();
+    }
+
+    public UUID getId() {
+        return id;
+    }
+
+    public String getClaimNumber() {
+        return claimNumber;
+    }
+
+    public UUID getClaimantId() {
+        return claimantId;
+    }
+
+    public ClaimTypeEnum getType() {
+        return type;
+    }
+
+    public ClaimStatusEnum getStatus() {
+        return status;
+    }
+
+    public String getPolicyNumber() {
+        return policyNumber;
+    }
+
+    public MarketEnum getMarket() {
+        return market;
+    }
+
+    public String getCurrency() {
+        return currency;
+    }
+
+    public BigDecimal getEstimatedAmount() {
+        return estimatedAmount;
+    }
+
+    public LocalDate getIncidentDate() {
+        return incidentDate;
+    }
+
+    public String getIncidentLocation() {
+        return incidentLocation;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public String getVehicleRegistration() {
+        return vehicleRegistration;
+    }
+
+    public String getPropertyAddress() {
+        return propertyAddress;
+    }
+
+    public Instant getSubmittedAt() {
+        return submittedAt;
+    }
+}
