@@ -14,93 +14,158 @@ A running log of how I worked with AI (Claude Code) on this project.
 - **I asked:** Recommend an architecture, and whether to use a monolith or microservices.
 - **AI suggested:** A modular monolith, plus a small background worker connected by Kafka.
 - **Result:** Used as suggested.
-- **Why:** Time is limited, and the project does not need to scale yet.
+- **Why:** A monolith is appropriate because the project does not need to scale, and with limited time it
+  is faster to develop.
 
 ### 2. Backend framework: Overrode
 - **AI suggested:** .NET.
 - **Result:** Spring Boot.
-- **Why:** I have experience with Spring Boot.
+- **Why:** I have experience developing with Spring Boot.
 
-### 3. Authorization: Accepted
+### 3. Background worker: Accepted
+- **I asked:** What `claims-worker` is for.
+- **AI explained:** It does follow-up work, such as notifications and staff dashboard figures, so
+  users never wait for it.
+- **Result:** Kept it. It will be added with the Kafka feature.
+- **Why:**
+
+### 4. Authorization: Accepted
 - **I asked:** For an authorization service to tell claimants and staff apart.
 - **AI suggested:** An `auth` module inside the API instead of a separate service.
 - **Result:** Used the module.
-- **Why:**
+- **Why:** I suggested this. The AI's structure did not have it.
 
-### 4. Policy lookup: Overrode
+### 5. Policy lookup: Overrode
 - **AI suggested:** A `policy` feature to look up the claimant's policy.
 - **Result:** Skipped it. Staff confirm coverage during the assessment.
-- **Why:** The scope is for staff to assess whether a claim is legitimate.
+- **Why:** Policy lookup is not a core feature.
 
-### 5. Staff features: Overrode
+### 6. Staff features: Overrode
 - **AI suggested:** Keeping staff actions inside the `claim` feature.
 - **Result:** Split them into `assignment` (pick up claims) and `assessment` (review and decide).
-- **Why:** They are different features. `claim` should focus on the claimant.
+- **Why:** The AI put submitting a claim and picking it up in the same `claim` feature. In my opinion it
+  is better to split them.
 
-### 6. File uploads: Overrode
+### 7. File uploads: Overrode
 - **AI suggested:** Leaving uploads out to save time.
 - **Result:** Added a `document` feature for photos and files.
-- **Why:** Claimants need to provide additional information, such as a picture or file.
+- **Why:** Claimants might need to upload evidence, such as reports and images.
 
-### 7. Claim status: Accepted
-- **I asked:** To let claimants update the claim status.
-- **AI suggested:** Claimants only perform actions, such as submitting; the backend sets the status.
-- **Result:** Used the AI's approach.
-- **Why:**
+### 8. Claim status: Accepted
+- **I asked:** For a claim status.
+- **AI understood:** That claimants would change the status themselves, and advised against it.
+- **Result:** The claims table has a status, and only the backend changes it.
+- **Why:** The AI misunderstood my question. I was asking for a claim status in the table.
 
-### 8. REST and Kafka: Accepted
+### 9. REST and Kafka: Accepted
 - **I asked:** For a mix of both, so claimants know straight away that a claim was submitted.
 - **AI suggested:** REST for the immediate answer, and Kafka for follow-up work.
 - **Result:** Used as suggested.
 - **Why:** Claimants need to know straight away whether their claim was submitted successfully.
 
-### 9. Claimant dashboard: Overrode
+### 10. Outbox table: Accepted
+- **I asked:** What the outbox is for.
+- **AI explained:** Events are saved together with the claim and sent to Kafka afterwards, so none
+  are lost if Kafka is down.
+- **Result:** Kept it in the design.
+- **Why:**
+
+### 11. Claimant dashboard: Overrode
 - **AI suggested:** A dashboard for staff only.
-- **Result:** Added one for claimants to view, edit and submit claims.
+- **Result:** Added one for claimants to view, edit and submit claims. It reads live data, so a
+  new claim appears immediately.
 - **Why:** Claimants need to see the status of their claims, edit them and submit new ones.
 
-### 10. Checking the design against the brief: Accepted
+### 12. Database tables: Challenged
+- **I asked:** How many tables we need and why, and what `information_requests` is for.
+- **AI suggested:** 11 tables. It explained that this one stores an officer's question and the
+  claimant's answer, and suggested the clearer name `claim_questions`.
+- **Result:** Kept the tables. Staff pick up claims themselves, recorded in `assignments`.
+- **Why:**
+
+### 13. Checking the design against the brief: Accepted
 - **I asked:** To go through the brief again and look for anything we missed.
 - **AI suggested:** Fixes for six gaps, such as having no definition of a team, and a smaller scope.
 - **Result:** Used both.
+- **Why:**
+
+### 14. Scope and assumptions: Accepted
+- **AI suggested:** Leaving out withdrawing and reassigning claims, real payments and email, fraud
+  checks and single sign-on.
+- **Assumed:** All officers share one queue, managers can view claims but not decide them, and
+  accounts already exist, so there is no sign-up page.
+- **Result:** Used as suggested.
 - **Why:**
 
 ---
 
 ## Project setup
 
-### 11. Way of working: Overrode
+### 15. Way of working: Overrode
 - **AI suggested:** Building a whole step at a time.
 - **Result:** One feature at a time, in small parts, each reviewed by me before the next.
 - **Why:** I want to go through each implementation before moving on.
 
-### 12. Commit size: Challenged
+### 16. Commit size: Challenged
 - **AI did:** Put several concerns into one commit, such as PostgreSQL, Kafka and documentation.
 - **Result:** I asked for them to be separated, so six commits became ten.
 - **Why:**
-
-### 13. Mistakes the AI made
-- **Port clash:** It chose port 5433 for PostgreSQL, which was already in use. Changed to 15432.
-- **Restart bug:** The API started once, then failed on every restart, because Flyway lost
-  track of its history. Fixed by setting Flyway's schema explicitly.
-- **What I learned:**
 
 ---
 
 ## Login (auth)
 
-### 14. Enum name: Overrode
+### 17. Enum name: Overrode
 - **AI suggested:** `Role`.
 - **Result:** `RoleEnum`.
-- **Why:** The file only holds a fixed enum, so I prefer a name that says so.
+- **Why:** Clearer naming.
 
-### 15. Login response: Overrode
+### 18. Login response: Overrode
 - **AI suggested:** Returning the user's role to the frontend.
 - **Result:** Returns a `staff` true/false value instead.
-- **Why:** The logic that decides who can access a feature should stay in the backend.
+- **Why:** It is unnecessary to return the role to the frontend, because users would be able to see it and
+  that makes the app vulnerable.
 
-### 16. Token in the frontend: Challenged
+### 19. Token in the frontend: Challenged
 - **I asked:** Why the frontend needs the token at all.
 - **AI explained:** The API keeps no session, so every request must carry the token.
 - **Result:** Kept it.
 - **Why:**
+
+### 20. Login security: Accepted
+- **AI suggested:** The same error for a wrong password and an unknown email, a one-hour token
+  holding only the user ID and role, and user rules enforced by the database too.
+- **Result:** Used after reviewing the code.
+- **Why:**
+
+---
+
+## Claims
+
+### 21. Claim status rules: Accepted
+- **AI suggested:** Changing the status only through actions, such as `approve()`, that check the
+  current status first.
+- **I asked:** For an explanation of `changeStatus` and its exception.
+- **Result:** Used as suggested.
+- **Why:**
+
+### 22. Markets and currencies: Overrode
+- **AI suggested:** Storing a market on every claim, with six markets and their currencies.
+- **Result:** Removed both. Every claim uses US dollars for now.
+- **Why:** The scope does not say how markets should work, and one currency keeps it simple.
+
+### 23. Locking on claims: Challenged
+- **I asked:** Whether pessimistic locking would suit claims better, as they are not updated often.
+- **AI explained:** Optimistic locking suits rare conflicts, and each claim has one officer after pickup.
+- **Result:** Kept optimistic locking.
+- **Why:** conflict is rare in our case
+
+### 24. Masking personal details: Overrode
+- **AI suggested:** Returning the policy number, vehicle and address in full to the claim's owner,
+  because masked values are harder to edit.
+- **Result:** The backend masks them before sending them to the frontend. To see the policy
+  number or edit a claim, the owner must first enter the vehicle registration (motor) or
+  postcode (property). I changed this from the full address to only the postcode.
+- **Why:** masked sentitive informations
+
+---
