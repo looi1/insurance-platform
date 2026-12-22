@@ -95,6 +95,20 @@ public class ClaimService {
     }
 
     @Transactional
+    public Claim requestInformation(UUID claimId, UUID officerId) {
+        return perform(claimId, Claim::requestInformation, ClaimActionEnum.INFO_REQUESTED, officerId);
+    }
+
+    /** Works only on the claimant's own claim. */
+    @Transactional
+    public Claim provideInformation(UUID claimantId, UUID claimId) {
+        Claim claim = findOwnClaim(claimantId, claimId);
+        claim.provideInformation();
+        recordHistory(claim, ClaimActionEnum.INFO_PROVIDED, claimantId);
+        return claim;
+    }
+
+    @Transactional
     public Claim approve(UUID claimId, UUID officerId) {
         return perform(claimId, Claim::approve, ClaimActionEnum.APPROVED, officerId);
     }

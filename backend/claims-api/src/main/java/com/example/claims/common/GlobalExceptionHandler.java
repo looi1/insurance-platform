@@ -6,6 +6,7 @@ import com.example.claims.assignment.NotAssignedException;
 import com.example.claims.claim.ClaimNotFoundException;
 import com.example.claims.claim.InvalidClaimStatusException;
 import com.example.claims.claim.WrongAnswerException;
+import com.example.claims.question.QuestionNotFoundException;
 import java.util.Map;
 import java.util.TreeMap;
 import org.springframework.http.HttpHeaders;
@@ -32,6 +33,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(ClaimNotFoundException.class)
     ProblemDetail handleClaimNotFound(ClaimNotFoundException exception) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, exception.getMessage());
+    }
+
+    @ExceptionHandler(QuestionNotFoundException.class)
+    ProblemDetail handleQuestionNotFound(QuestionNotFoundException exception) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, exception.getMessage());
     }
 
