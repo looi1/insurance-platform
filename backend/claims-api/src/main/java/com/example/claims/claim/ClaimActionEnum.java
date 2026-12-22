@@ -7,6 +7,8 @@ public enum ClaimActionEnum {
     PICKED_UP,
     RETURNED_TO_QUEUE,
     ASSESSED,
+    SENT_FOR_APPROVAL,
+    SENT_BACK,
     APPROVED,
     REJECTED,
     SETTLED

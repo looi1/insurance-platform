@@ -24,6 +24,9 @@ class ClaimTest {
         REQUEST_INFORMATION(Claim::requestInformation, ClaimStatusEnum.UNDER_REVIEW, ClaimStatusEnum.INFO_REQUESTED),
         PROVIDE_INFORMATION(Claim::provideInformation, ClaimStatusEnum.INFO_REQUESTED, ClaimStatusEnum.UNDER_REVIEW),
         APPROVE(Claim::approve, ClaimStatusEnum.UNDER_REVIEW, ClaimStatusEnum.APPROVED),
+        REQUEST_APPROVAL(Claim::requestApproval, ClaimStatusEnum.UNDER_REVIEW, ClaimStatusEnum.PENDING_APPROVAL),
+        APPROVE_AS_MANAGER(Claim::approveAsManager, ClaimStatusEnum.PENDING_APPROVAL, ClaimStatusEnum.APPROVED),
+        SEND_BACK(Claim::sendBack, ClaimStatusEnum.PENDING_APPROVAL, ClaimStatusEnum.UNDER_REVIEW),
         REJECT(Claim::reject, ClaimStatusEnum.UNDER_REVIEW, ClaimStatusEnum.REJECTED),
         SETTLE(Claim::settle, ClaimStatusEnum.APPROVED, ClaimStatusEnum.SETTLED);
 
@@ -103,6 +106,7 @@ class ClaimTest {
         claim.pickUp();
         switch (status) {
             case INFO_REQUESTED -> claim.requestInformation();
+            case PENDING_APPROVAL -> claim.requestApproval();
             case APPROVED -> claim.approve();
             case REJECTED -> claim.reject();
             case SETTLED -> {

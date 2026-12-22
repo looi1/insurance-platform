@@ -99,6 +99,20 @@ public class Claim {
         changeStatus("approve", ClaimStatusEnum.UNDER_REVIEW, ClaimStatusEnum.APPROVED);
     }
 
+    /** Sends the claim to a manager, because the amount is too high for an officer to approve alone. */
+    public void requestApproval() {
+        changeStatus("request approval for", ClaimStatusEnum.UNDER_REVIEW, ClaimStatusEnum.PENDING_APPROVAL);
+    }
+
+    public void approveAsManager() {
+        changeStatus("give manager approval to", ClaimStatusEnum.PENDING_APPROVAL, ClaimStatusEnum.APPROVED);
+    }
+
+    /** Returns the claim to its officer instead of approving it. */
+    public void sendBack() {
+        changeStatus("send back", ClaimStatusEnum.PENDING_APPROVAL, ClaimStatusEnum.UNDER_REVIEW);
+    }
+
     public void reject() {
         changeStatus("reject", ClaimStatusEnum.UNDER_REVIEW, ClaimStatusEnum.REJECTED);
     }

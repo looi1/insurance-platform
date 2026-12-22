@@ -32,6 +32,9 @@ public class Assessment {
 
     private String decisionReason;
 
+    private String sendBackReason;
+
+    /** Set once the decision is final, which is when the claimant can see it. */
     private Instant decidedAt;
 
     private Instant settledAt;
@@ -52,24 +55,38 @@ public class Assessment {
     }
 
     public void approve(BigDecimal approvedAmount, String reason) {
+        requestApproval(approvedAmount, reason);
+        confirmApproval();
+    }
+
+    /** Records the officer's amount, but leaves the decision open until a manager confirms it. */
+    public void requestApproval(BigDecimal approvedAmount, String reason) {
         if (!coverageConfirmed) {
             throw new AssessmentIncompleteException("Confirm coverage before approving this claim");
         }
         this.approvedAmount = approvedAmount;
-        decide(reason);
+        this.decisionReason = reason;
+        this.sendBackReason = null;
+    }
+
+    public void confirmApproval() {
+        this.decidedAt = Instant.now();
+    }
+
+    /** Clears the officer's amount, so they have to decide again. */
+    public void sendBack(String reason) {
+        this.approvedAmount = null;
+        this.decisionReason = null;
+        this.sendBackReason = reason;
     }
 
     public void reject(String reason) {
-        decide(reason);
+        this.decisionReason = reason;
+        this.decidedAt = Instant.now();
     }
 
     public void settle() {
         this.settledAt = Instant.now();
-    }
-
-    private void decide(String reason) {
-        this.decisionReason = reason;
-        this.decidedAt = Instant.now();
     }
 
     public boolean isCoverageConfirmed() {
@@ -94,6 +111,10 @@ public class Assessment {
 
     public String getDecisionReason() {
         return decisionReason;
+    }
+
+    public String getSendBackReason() {
+        return sendBackReason;
     }
 
     public Instant getDecidedAt() {

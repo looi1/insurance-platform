@@ -9,6 +9,7 @@ import com.example.claims.assignment.Assignment;
 import com.example.claims.assignment.AssignmentService;
 import com.example.claims.claim.Claim;
 import com.example.claims.claim.ClaimService;
+import com.example.claims.config.ApprovalProperties;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -21,14 +22,17 @@ public class AssessmentService {
     private final AssessmentRepository assessmentRepository;
     private final AssignmentService assignmentService;
     private final ClaimService claimService;
+    private final ApprovalProperties approvalProperties;
 
     public AssessmentService(
             AssessmentRepository assessmentRepository,
             AssignmentService assignmentService,
-            ClaimService claimService) {
+            ClaimService claimService,
+            ApprovalProperties approvalProperties) {
         this.assessmentRepository = assessmentRepository;
         this.assignmentService = assignmentService;
         this.claimService = claimService;
+        this.approvalProperties = approvalProperties;
     }
 
     @Transactional(readOnly = true)
@@ -53,11 +57,18 @@ public class AssessmentService {
         return toResponse(claim);
     }
 
+    /** An amount above the threshold goes to a manager instead of being approved straight away. */
     @Transactional
     public StaffClaimResponse approve(UUID officerId, UUID claimId, ApproveRequest request) {
         Assignment assignment = assignmentService.recordProgress(officerId, claimId);
-        Claim claim = claimService.approve(claimId, officerId);
-        findReviewedAssessment(assignment).approve(request.approvedAmount(), request.reason());
+        Claim claim;
+        if (approvalProperties.needsManager(request.approvedAmount())) {
+            claim = claimService.requestApproval(claimId, officerId);
+            findReviewedAssessment(assignment).requestApproval(request.approvedAmount(), request.reason());
+        } else {
+            claim = claimService.approve(claimId, officerId);
+            findReviewedAssessment(assignment).approve(request.approvedAmount(), request.reason());
+        }
         return toResponse(claim);
     }
 

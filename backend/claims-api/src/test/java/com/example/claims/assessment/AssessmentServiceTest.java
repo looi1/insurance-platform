@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -15,14 +16,15 @@ import com.example.claims.assignment.AssignmentService;
 import com.example.claims.assignment.NotAssignedException;
 import com.example.claims.claim.Claim;
 import com.example.claims.claim.ClaimService;
+import com.example.claims.config.ApprovalProperties;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -43,8 +45,14 @@ class AssessmentServiceTest {
     @Mock
     private ClaimService claimService;
 
-    @InjectMocks
     private AssessmentService assessmentService;
+
+    @BeforeEach
+    void setUp() {
+        var approvalProperties = new ApprovalProperties(new BigDecimal("100000"));
+        assessmentService = new AssessmentService(
+                assessmentRepository, assignmentService, claimService, approvalProperties);
+    }
 
     @Test
     void assessSavesTheFindings() {
@@ -81,6 +89,31 @@ class AssessmentServiceTest {
         assertThat(assessment.getApprovedAmount()).isEqualTo(AMOUNT);
         assertThat(assessment.getDecisionReason()).isEqualTo("Covered");
         assertThat(assessment.getDecidedAt()).isNotNull();
+    }
+
+    @Test
+    void exactlyTheThresholdDoesNotNeedAManager() {
+        Assessment assessment = givenAssessment(true);
+        givenPickedUpAt(assessment.getAssessedAt().minusSeconds(60));
+        when(claimService.approve(CLAIM_ID, USER_ID)).thenReturn(mock(Claim.class));
+
+        assessmentService.approve(USER_ID, CLAIM_ID, new ApproveRequest(new BigDecimal("100000.00"), null));
+
+        assertThat(assessment.getDecidedAt()).isNotNull();
+        verify(claimService, never()).requestApproval(any(), any());
+    }
+
+    @Test
+    void anAmountAboveTheThresholdWaitsForAManager() {
+        Assessment assessment = givenAssessment(true);
+        givenPickedUpAt(assessment.getAssessedAt().minusSeconds(60));
+        when(claimService.requestApproval(CLAIM_ID, USER_ID)).thenReturn(mock(Claim.class));
+
+        assessmentService.approve(USER_ID, CLAIM_ID, new ApproveRequest(new BigDecimal("100000.01"), null));
+
+        assertThat(assessment.getApprovedAmount()).isEqualTo("100000.01");
+        verify(claimService, never()).approve(any(), any());
+        assertThat(assessmentService.getOwnDecision(USER_ID, CLAIM_ID)).isEmpty();
     }
 
     @Test

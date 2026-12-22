@@ -100,6 +100,21 @@ public class ClaimService {
     }
 
     @Transactional
+    public Claim requestApproval(UUID claimId, UUID officerId) {
+        return perform(claimId, Claim::requestApproval, ClaimActionEnum.SENT_FOR_APPROVAL, officerId);
+    }
+
+    @Transactional
+    public Claim approveAsManager(UUID claimId, UUID managerId) {
+        return perform(claimId, Claim::approveAsManager, ClaimActionEnum.APPROVED, managerId);
+    }
+
+    @Transactional
+    public Claim sendBack(UUID claimId, UUID managerId) {
+        return perform(claimId, Claim::sendBack, ClaimActionEnum.SENT_BACK, managerId);
+    }
+
+    @Transactional
     public Claim reject(UUID claimId, UUID officerId) {
         return perform(claimId, Claim::reject, ClaimActionEnum.REJECTED, officerId);
     }
@@ -109,10 +124,10 @@ public class ClaimService {
         return perform(claimId, Claim::settle, ClaimActionEnum.SETTLED, officerId);
     }
 
-    private Claim perform(UUID claimId, Consumer<Claim> change, ClaimActionEnum action, UUID officerId) {
+    private Claim perform(UUID claimId, Consumer<Claim> change, ClaimActionEnum action, UUID performedBy) {
         Claim claim = findClaim(claimId);
         change.accept(claim);
-        recordHistory(claim, action, officerId);
+        recordHistory(claim, action, performedBy);
         return claim;
     }
 
