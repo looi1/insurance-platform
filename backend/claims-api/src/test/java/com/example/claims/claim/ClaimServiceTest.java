@@ -33,7 +33,7 @@ class ClaimServiceTest {
     private ClaimService claimService;
 
     @Test
-    void submitSavesTheClaimForTheClaimantWithTheNextNumber() {
+    void submitSavesTheFullClaimButReturnsItMasked() {
         when(claimRepository.nextClaimNumber()).thenReturn(1001L);
         when(claimRepository.save(any(Claim.class))).then(returnsFirstArg());
 
@@ -44,7 +44,9 @@ class ClaimServiceTest {
         assertThat(saved.getValue().getClaimantId()).isEqualTo(CLAIMANT_ID);
         assertThat(response.claimNumber()).isEqualTo("CLM-1001");
         assertThat(response.status()).isEqualTo(ClaimStatusEnum.SUBMITTED);
-        assertThat(response.vehicleRegistration()).isEqualTo("SGX1234A");
+        assertThat(saved.getValue().getVehicleRegistration()).isEqualTo("SGX1234A");
+        assertThat(response.vehicleRegistration()).isEqualTo("***34A");
+        assertThat(response.policyNumber()).isEqualTo("***123");
     }
 
     @Test
