@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.example.claims.assignment.dto.AssignmentResponse;
+import com.example.claims.assignment.dto.MyClaimResponse;
 import com.example.claims.assignment.dto.QueueClaimResponse;
 import com.example.claims.claim.ClaimStatusEnum;
 import com.example.claims.claim.ClaimTypeEnum;
@@ -66,6 +67,18 @@ class AssignmentControllerTest {
     void rejectsANegativePage() throws Exception {
         mockMvc.perform(get("/api/staff/queue").param("page", "-1").with(userWithRole("OFFICER")))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void officerSeesTheirOwnClaims() throws Exception {
+        var claim = new MyClaimResponse(CLAIM_ID, "CLM-1001", ClaimTypeEnum.MOTOR, ClaimStatusEnum.UNDER_REVIEW,
+                new BigDecimal("2500.00"), Instant.now(), Instant.now(), Instant.now());
+        when(assignmentService.getMyClaims(USER_ID)).thenReturn(List.of(claim));
+
+        mockMvc.perform(get("/api/staff/claims/mine").with(userWithRole("OFFICER")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].claimNumber").value("CLM-1001"))
+                .andExpect(jsonPath("$[0].lastUpdatedAt").exists());
     }
 
     @Test

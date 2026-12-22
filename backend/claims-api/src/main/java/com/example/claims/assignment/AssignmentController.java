@@ -1,8 +1,10 @@
 package com.example.claims.assignment;
 
 import com.example.claims.assignment.dto.AssignmentResponse;
+import com.example.claims.assignment.dto.MyClaimResponse;
 import com.example.claims.assignment.dto.QueueClaimResponse;
 import jakarta.validation.constraints.PositiveOrZero;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.data.web.PagedModel;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -31,8 +33,17 @@ public class AssignmentController {
         return new PagedModel<>(assignmentService.getQueue(page));
     }
 
+    @GetMapping("/claims/mine")
+    public List<MyClaimResponse> getMyClaims(@AuthenticationPrincipal Jwt jwt) {
+        return assignmentService.getMyClaims(officerId(jwt));
+    }
+
     @PostMapping("/claims/{id}/pickup")
     public AssignmentResponse pickUp(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
-        return assignmentService.pickUp(UUID.fromString(jwt.getSubject()), id);
+        return assignmentService.pickUp(officerId(jwt), id);
+    }
+
+    private static UUID officerId(Jwt jwt) {
+        return UUID.fromString(jwt.getSubject());
     }
 }

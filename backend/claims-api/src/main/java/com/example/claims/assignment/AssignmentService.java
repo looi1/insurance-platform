@@ -1,9 +1,11 @@
 package com.example.claims.assignment;
 
 import com.example.claims.assignment.dto.AssignmentResponse;
+import com.example.claims.assignment.dto.MyClaimResponse;
 import com.example.claims.assignment.dto.QueueClaimResponse;
 import com.example.claims.claim.Claim;
 import com.example.claims.claim.ClaimService;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
@@ -23,6 +25,11 @@ public class AssignmentService {
     @Transactional(readOnly = true)
     public Page<QueueClaimResponse> getQueue(int page) {
         return claimService.findWaitingForPickup(page).map(QueueClaimResponse::from);
+    }
+
+    @Transactional(readOnly = true)
+    public List<MyClaimResponse> getMyClaims(UUID officerId) {
+        return assignmentRepository.findOpenClaims(officerId);
     }
 
     /** One transaction: the claim changes status and gets its officer together, or neither happens. */
