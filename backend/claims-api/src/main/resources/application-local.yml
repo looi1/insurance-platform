@@ -1,4 +1,10 @@
 # Development values only. Never use these outside your own machine.
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:15432/claims
+    username: claims
+    password: claims
+
 app:
   jwt:
     secret: local-development-secret-not-for-production
