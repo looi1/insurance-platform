@@ -24,7 +24,7 @@ public class User {
     private String fullName;
 
     @Enumerated(EnumType.STRING)
-    private Role role;
+    private RoleEnum role;
 
     /** Two-letter country code. Always set for officers, and optional for everyone else. */
     private String market;
@@ -49,7 +49,7 @@ public class User {
         return fullName;
     }
 
-    public Role getRole() {
+    public RoleEnum getRole() {
         return role;
     }
 
