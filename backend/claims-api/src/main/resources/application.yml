@@ -9,6 +9,9 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: validate
+  flyway:
+    # Fixed, because PostgreSQL would otherwise switch to the "claims" schema once V1 creates it.
+    default-schema: public
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
 

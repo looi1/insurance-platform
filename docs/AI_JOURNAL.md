@@ -27,3 +27,7 @@
 - Java 21 instead of the proposed 25, because it was the JDK installed and Spring Boot 4 supports it.
 - The AI proposed port 5433 for PostgreSQL after checking only 5432. PostgreSQL 11 was
   already using 5433, so the container failed to start. Changed to 15432.
+- Bug in the AI's setup: the API started once, then failed on every restart. The database
+  user and schema share the name `claims`, so Flyway lost track of its history after V1.
+  Found by starting the app a second time; the unit tests could not catch it.
+  Fixed with `spring.flyway.default-schema: public`.
