@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.AdditionalAnswers.returnsFirstArg;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import com.example.claims.claim.dto.ClaimRequest;
@@ -30,6 +31,9 @@ class ClaimServiceTest {
     @Mock
     private ClaimRepository claimRepository;
 
+    @Mock
+    private ClaimHistoryRepository claimHistoryRepository;
+
     @InjectMocks
     private ClaimService claimService;
 
@@ -48,6 +52,7 @@ class ClaimServiceTest {
         assertThat(saved.getValue().getVehicleRegistration()).isEqualTo("SGX1234A");
         assertThat(response.vehicleRegistration()).isEqualTo("***");
         assertThat(response.policyNumber()).isEqualTo("***123");
+        assertHistoryRecorded(ClaimActionEnum.SUBMITTED);
     }
 
     @Test
@@ -106,6 +111,7 @@ class ClaimServiceTest {
         assertThat(claim.getDescription()).isEqualTo("New description");
         assertThat(claim.getPolicyNumber()).isEqualTo("POL-999");
         assertThat(claim.getVehicleRegistration()).isEqualTo("SGX1234A");
+        assertHistoryRecorded(ClaimActionEnum.EDITED);
     }
 
     @Test
@@ -115,6 +121,23 @@ class ClaimServiceTest {
         assertThatThrownBy(() -> claimService.edit(CLAIMANT_ID, CLAIM_ID, editRequest("SGX9999Z", "POL-999", "")))
                 .isInstanceOf(WrongAnswerException.class);
         assertThat(claim.getPolicyNumber()).isEqualTo("POL-123");
+        verifyNoInteractions(claimHistoryRepository);
+    }
+
+    @Test
+    void historyOfSomeoneElsesClaimIsNotFound() {
+        when(claimRepository.findByIdAndClaimantId(CLAIM_ID, CLAIMANT_ID)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> claimService.getOwnClaimHistory(CLAIMANT_ID, CLAIM_ID))
+                .isInstanceOf(ClaimNotFoundException.class);
+        verifyNoInteractions(claimHistoryRepository);
+    }
+
+    private void assertHistoryRecorded(ClaimActionEnum action) {
+        var history = ArgumentCaptor.forClass(ClaimHistory.class);
+        verify(claimHistoryRepository).save(history.capture());
+        assertThat(history.getValue().getAction()).isEqualTo(action);
+        assertThat(history.getValue().getPerformedBy()).isEqualTo(CLAIMANT_ID);
     }
 
     private static EditClaimRequest editRequest(String answer, String policyNumber, String vehicleRegistration) {

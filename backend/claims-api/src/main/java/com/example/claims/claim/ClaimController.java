@@ -1,11 +1,13 @@
 package com.example.claims.claim;
 
+import com.example.claims.claim.dto.ClaimHistoryResponse;
 import com.example.claims.claim.dto.ClaimRequest;
 import com.example.claims.claim.dto.ClaimResponse;
 import com.example.claims.claim.dto.EditClaimRequest;
 import com.example.claims.claim.dto.PolicyNumberRequest;
 import com.example.claims.claim.dto.PolicyNumberResponse;
 import jakarta.validation.Valid;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -41,6 +43,11 @@ public class ClaimController {
     @GetMapping("/{id}")
     public ClaimResponse getOwnClaim(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
         return claimService.getOwnClaim(claimantId(jwt), id);
+    }
+
+    @GetMapping("/{id}/history")
+    public List<ClaimHistoryResponse> getOwnClaimHistory(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
+        return claimService.getOwnClaimHistory(claimantId(jwt), id);
     }
 
     @PutMapping("/{id}")
